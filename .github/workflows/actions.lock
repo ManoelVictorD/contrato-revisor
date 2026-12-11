@@ -114,7 +114,7 @@ dependencies:
         owner_id: 44036562
         repo_id: 192625955
     'actions/upload-artifact@v4':
-        ref: 'v4.6.2'
+        ref: 'v4'
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
