@@ -15,6 +15,14 @@
 # demais ações é composta por outras actions. Subpaths (ex.:
 # codeql-action/init) colapsam para uma única entrada por repositório,
 # conforme o formato do próprio `gh actions-lock`.
+# LIÇÃO (2026-12-11): nas listas `uses:` de dependências transitivas o
+# pin NÃO pode ter subpath — o backend valida o lockfile ao compilar
+# qualquer workflow e rejeita "github/codeql-action/upload-sarif@SHA"
+# com 422 ("not a valid pin (expected OWNER/REPO@REF)"); um lockfile
+# inválido derruba TODOS os workflows do repo com startup_failure, sem
+# nenhum job. O subpath some também na lista `uses:` (só o repositório
+# + SHA). A seção `workflows:` mantém os `uses:` como escritos no arquivo
+# (com subpath), porque é o que o workflow de fato usa.
 version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
@@ -138,4 +146,4 @@ dependencies:
         owner_id: 210636713
         repo_id: 985558803
         uses:
-            - 'github/codeql-action/upload-sarif@3c3833e0f8c1c83d449a7478aa59c036a9165498'
+            - 'github/codeql-action@3c3833e0f8c1c83d449a7478aa59c036a9165498'
