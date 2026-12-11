@@ -1,5 +1,11 @@
 # OWASP ZAP — DAST contra o site publicado (baseline A43).
-# Roda semanalmente e após cada deploy; falha em finding HIGH.
+# Roda em todo push, semanalmente e sob demanda; reprova SÓ em achado
+# HIGH/CRITICAL. O GitHub Pages não permite definir headers de resposta,
+# por isso os avisos Medium/Low de headers (CSP, HSTS, Permissions-Policy,
+# COEP/COOP, anti-clickjacking) são esperados e não reprovam — o que
+# reprova é um achado real de risco alto. O fail_action fica desligado
+# porque a action reprova em QUALQUER alerta; o gate é o passo de
+# verificação do relatório abaixo (report_json.json).
 name: ZAP
 
 on:
@@ -24,9 +30,31 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Baseline scan (falha em HIGH)
+      - name: Baseline scan
         uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
         with:
           target: https://manoelvictord.github.io/contrato-revisor/
-          fail_action: true
+          fail_action: false
           allow_issue_writing: false
+      - name: Reprovar só em achado HIGH/CRITICAL
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          try:
+              d = json.load(open('report_json.json'))
+          except FileNotFoundError:
+              print('ERRO: report_json.json não gerado pelo ZAP — sem relatório não há como provar ausência de HIGH; reprovando por segurança.')
+              sys.exit(1)
+          altos = []
+          for site in d.get('site', []):
+              for a in site.get('alerts', []):
+                  if int(a.get('riskcode', 0)) >= 3:
+                      altos.append((a.get('pluginid'), a.get('alert'), a.get('riskdesc')))
+          if altos:
+              print('ZAP: achados HIGH/CRITICAL — reprovando:')
+              for pluginid, nome, risco in altos:
+                  print(f'  [{pluginid}] {nome} ({risco})')
+              sys.exit(1)
+          print('ZAP: nenhum achado HIGH/CRITICAL — aprovado (avisos Medium/Low de headers do Pages são esperados).')
+          PY
