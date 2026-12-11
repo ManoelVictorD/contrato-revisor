@@ -147,9 +147,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      # setup-trivy por TAG (v0.2.6): o backend rejeita o pin por SHA sem
-      # tag para esta action; o SHA resolvido fica registrado no actions.lock.
-      - uses: aquasecurity/setup-trivy@v0.2.6
+      # setup-trivy pinado por SHA (auditoria 11/12 passada 2: o pin por SHA
+      # foi testado e aprovado pelo CI — a alegação anterior de que o backend
+      # rejeitava o pin por SHA não se confirmou com o lockfile completo).
+      - uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
         with:
           version: v0.77.0
           cache: true
