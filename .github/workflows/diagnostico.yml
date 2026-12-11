@@ -1,0 +1,20 @@
+# Diagnóstico temporário: workflow mínimo para isolar a causa do
+# startup_failure de todos os workflows. Será removido após o diagnóstico.
+name: Diagnostico
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: echo "diagnostico ok"
