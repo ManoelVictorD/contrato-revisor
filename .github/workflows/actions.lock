@@ -15,7 +15,14 @@
 # demais ações é composta por outras actions. Subpaths (ex.:
 # codeql-action/init) colapsam para uma única entrada por repositório,
 # conforme o formato do próprio `gh actions-lock`.
-# LIÇÃO (2026-12-11): o lockfile NÃO aceita subpath em NENHUMA lista —
+# LIÇÃO 2 (2026-12-11): o backend impõe o FECHAMENTO TRANSITIVO
+# completo no "Set up job": setup-trivy@v0.2.6 usa internamente
+# actions/cache/restore|save@9255dc7 (v5.0.1) e actions/checkout@8e8c483
+# (v6.0.1); upload-pages-artifact@v3.0.1 usa actions/upload-artifact@v4.
+# Cada um precisa de entrada própria em `dependencies:` (com a chave na
+# forma escrita no arquivo que referencia: SHA quando o pai usa SHA, tag
+# quando o pai usa tag) e de `uses:` no pai. Sem isso o job falha no
+# setup com "lockfile missing pin for ...".
 # nem em `workflows:` nem em `uses:` de dependências. O backend valida o
 # lockfile ao compilar qualquer workflow e rejeita
 # "github/codeql-action/upload-sarif@SHA" ou ".../init@SHA" com 422
@@ -66,6 +73,16 @@ dependencies:
         commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'
         owner_id: 44036562
         repo_id: 215566462
+    'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb':
+        ref: 'v5.0.1'
+        commit: 'sha1-9255dc7a253b0ccc959486e2bca901246202afeb'
+        owner_id: 44036562
+        repo_id: 215566462
+    'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8':
+        ref: 'v6.0.1'
+        commit: 'sha1-8e8c483db84b4bee98b60c0593521ed34d9990e8'
+        owner_id: 44036562
+        repo_id: 197814629
     'actions/checkout@11d5960a326750d5838078e36cf38b85af677262':
         ref: 'v4.4.0'
         commit: 'sha1-11d5960a326750d5838078e36cf38b85af677262'
@@ -91,21 +108,39 @@ dependencies:
         commit: 'sha1-a26af69be951a213d495a4c3e4e4022e16d87065'
         owner_id: 44036562
         repo_id: 192625525
+    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02':
+        ref: 'v4.6.2'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
+    'actions/upload-artifact@v4':
+        ref: 'v4.6.2'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa':
         ref: 'v3.0.1'
         commit: 'sha1-56afc609e74202658d3ffba0e8f6dda462b719fa'
         owner_id: 44036562
         repo_id: 496012378
+        uses:
+            - 'actions/upload-artifact@v4'
     'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
         ref: 'v0.2.6'
         commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
         owner_id: 12783832
         repo_id: 869952525
+        uses:
+            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
+            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
     'aquasecurity/setup-trivy@v0.2.6':
         ref: 'v0.2.6'
         commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
         owner_id: 12783832
         repo_id: 869952525
+        uses:
+            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
+            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
     'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25':
         ref: 'v0.36.0'
         commit: 'sha1-ed142fd0673e97e23eac54620cfb913e5ce36c25'
