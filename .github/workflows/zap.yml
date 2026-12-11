@@ -3,6 +3,8 @@
 name: ZAP
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "0 8 * * 0" # domingo, 08:00 UTC
   workflow_dispatch:

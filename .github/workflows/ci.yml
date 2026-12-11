@@ -29,11 +29,12 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Instalar uv (pinado por SHA)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.14'
       - name: Instalar dependências (uv, a partir do lockfile)
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install uv==0.13.14
-          uv sync --frozen --extra dev
+        run: uv sync --frozen --extra dev
       - name: Rodar testes
         run: uv run pytest
 
@@ -50,11 +51,12 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Instalar uv (pinado por SHA)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.14'
       - name: Instalar dependências (uv, a partir do lockfile)
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install uv==0.13.14
-          uv sync --frozen --extra dev
+        run: uv sync --frozen --extra dev
       - name: Ruff (lint + formato)
         run: |
           uv run ruff check src tests
@@ -75,11 +77,12 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Instalar uv (pinado por SHA)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.14'
       - name: Instalar dependências (uv, a partir do lockfile)
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install uv==0.13.14
-          uv sync --frozen --extra dev
+        run: uv sync --frozen --extra dev
       - name: pip-audit (falha em HIGH/CRITICAL)
         # O projeto em si não está no PyPI: auditar o lockfile exportado
         # sem o projeto (--no-emit-project), senão o pip-audit falha com
@@ -218,3 +221,4 @@ jobs:
         run: gh actions-lock --verify
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
