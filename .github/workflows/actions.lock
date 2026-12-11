@@ -15,14 +15,14 @@
 # demais ações é composta por outras actions. Subpaths (ex.:
 # codeql-action/init) colapsam para uma única entrada por repositório,
 # conforme o formato do próprio `gh actions-lock`.
-# LIÇÃO (2026-12-11): nas listas `uses:` de dependências transitivas o
-# pin NÃO pode ter subpath — o backend valida o lockfile ao compilar
-# qualquer workflow e rejeita "github/codeql-action/upload-sarif@SHA"
-# com 422 ("not a valid pin (expected OWNER/REPO@REF)"); um lockfile
-# inválido derruba TODOS os workflows do repo com startup_failure, sem
-# nenhum job. O subpath some também na lista `uses:` (só o repositório
-# + SHA). A seção `workflows:` mantém os `uses:` como escritos no arquivo
-# (com subpath), porque é o que o workflow de fato usa.
+# LIÇÃO (2026-12-11): o lockfile NÃO aceita subpath em NENHUMA lista —
+# nem em `workflows:` nem em `uses:` de dependências. O backend valida o
+# lockfile ao compilar qualquer workflow e rejeita
+# "github/codeql-action/upload-sarif@SHA" ou ".../init@SHA" com 422
+# ("not a valid pin (expected OWNER/REPO@REF)"); um lockfile inválido
+# derruba TODOS os workflows do repo com startup_failure, sem nenhum
+# job. Subpaths colapsam para o repositório + SHA em todas as listas
+# (init/analyze/upload-sarif viram uma única entrada codeql-action).
 version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
@@ -31,13 +31,12 @@ workflows:
         - 'gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e'
         - 'aquasecurity/setup-trivy@v0.2.6'
         - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
-        - 'github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
         - 'SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f'
         - 'zizmorcore/zizmor-action@e673c3917a1aef3c65c972347ed84ccd013ecda4'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
-        - 'github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3'
-        - 'github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48'
@@ -49,7 +48,7 @@ workflows:
     '.github/workflows/scorecard.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde'
-        - 'github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/secret-scan.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'trufflesecurity/trufflehog@1d87fba93556b12cec2e836849971129e8bfa770'
