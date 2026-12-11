@@ -110,6 +110,7 @@ tests/            # Suíte de testes (inclui fuzzing do parser)
 - Entrada validada antes de qualquer uso: tamanho máximo de 500 KB, sem caracteres de controle, nome de arquivo sem path traversal.
 - Saída do LLM validada com schema estrito; erro do provedor nunca quebra a análise (o motor de regras assume).
 - Veja [`SECURITY.md`](SECURITY.md) para reportar vulnerabilidades e [`THREAT-MODEL.md`](THREAT-MODEL.md) para o modelo de ameaças.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/images/cy7v0kc2h9kk881ni2giaatwc/submit.aspx — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Roadmap
 

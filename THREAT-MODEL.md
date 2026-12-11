@@ -41,7 +41,7 @@
 - **Sem jurisprudência citada** — só artigos de lei. Decisão consciente: citar decisão inventada seria desinformação; citar decisão real exigiria base de dados jurídica mantida, fora do escopo.
 - **Nenhuma dependência externa na demo web** — zero CDN, zero fonte externa: o site funciona offline e não há SRI para gerenciar.
 - **GitHub Pages sem header customizado** — a proteção de framing é o frame-buster em JS (A7/A39); `frame-ancestors` nunca vai para a `<meta>` CSP.
-- **Canary token (A49):** URL canary plantada no README abaixo (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
+- **Canary token (A49):** PLANTADA 11/12 — URL: https://canarytokens.com/images/cy7v0kc2h9kk881ni2giaatwc/submit.aspx, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
 - **Sem modelo de ML carregado** (A48 N/A): o projeto não carrega modelo de machine learning; o "LLM" é acessado por API ou é o motor de regras local.
 - **Sem back-end com dados de usuários** (seção B da baseline N/A): o projeto é uma CLI + site estático; não há conta, banco, pagamento nem upload para servidor.
 - **Sem container** (A24 N/A), **sem PWA/service worker** (A29 N/A), **sem domínio próprio** (A27 N/A — o site vive no GitHub Pages).
