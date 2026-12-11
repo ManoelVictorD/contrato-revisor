@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrato Revisor — revise antes de assinar</title>
+<meta name="description" content="Revisão de contratos cláusula por cláusula, com agentes e checkpoint humano obrigatório. Tudo roda no seu navegador.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23991B1B'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%23FAF7F0' text-anchor='middle'%3ECR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="frame-buster.js"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="selo" aria-hidden="true">CR</div>
+  <div>
+    <h1>Contrato Revisor</h1>
+    <p class="subtitulo">Revise antes de assinar. Cláusula por cláusula, com checkpoint humano.</p>
+  </div>
+</header>
+
+<main>
+  <section class="cartao" aria-labelledby="titulo-grafo">
+    <h2 id="titulo-grafo">O fluxo de agentes</h2>
+    <p class="explicacao">O grafo executa cinco estados, nesta ordem. O veredito só sai depois que um humano aprova no checkpoint.</p>
+    <ol class="grafo" id="grafo">
+      <li class="no" data-etapa="ingestao"><span class="no-numero">1</span><span class="no-nome">Ingestão</span><span class="no-detalhe">validação do texto</span></li>
+      <li class="seta" aria-hidden="true">→</li>
+      <li class="no" data-etapa="segmentacao"><span class="no-numero">2</span><span class="no-nome">Segmentação</span><span class="no-detalhe">cláusulas numeradas</span></li>
+      <li class="seta" aria-hidden="true">→</li>
+      <li class="no" data-etapa="analise"><span class="no-numero">3</span><span class="no-nome">Análise</span><span class="no-detalhe">regras + base legal</span></li>
+      <li class="seta" aria-hidden="true">→</li>
+      <li class="no no-checkpoint" data-etapa="checkpoint"><span class="no-numero">4</span><span class="no-nome">Checkpoint humano</span><span class="no-detalhe">aprovação obrigatória</span></li>
+      <li class="seta" aria-hidden="true">→</li>
+      <li class="no" data-etapa="relatorio"><span class="no-numero">5</span><span class="no-nome">Relatório</span><span class="no-detalhe">veredito + achados</span></li>
+    </ol>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-entrada">
+    <h2 id="titulo-entrada">O contrato</h2>
+    <label for="texto-contrato">Cole o texto do contrato</label>
+    <textarea id="texto-contrato" rows="12" maxlength="500000" placeholder="Cole aqui o texto do contrato (até 500 KB)…"></textarea>
+    <div class="acoes">
+      <label class="botao botao-secundario" for="arquivo-contrato">Enviar arquivo .txt ou .md</label>
+      <input type="file" id="arquivo-contrato" accept=".txt,.md,text/plain" hidden>
+      <button type="button" class="botao botao-secundario" data-exemplo="abusivo">Exemplo: contrato abusivo</button>
+      <button type="button" class="botao botao-secundario" data-exemplo="equilibrado">Exemplo: contrato equilibrado</button>
+      <button type="button" class="botao botao-secundario" data-exemplo="simples">Exemplo: contrato simples</button>
+    </div>
+    <p class="privacidade">O contrato não sai do seu navegador: a análise roda 100% nesta página.</p>
+    <button type="button" class="botao botao-principal" id="botao-revisar">Revisar contrato</button>
+    <p class="erro" id="mensagem-erro" role="alert" hidden></p>
+  </section>
+
+  <section class="cartao" id="secao-checkpoint" aria-labelledby="titulo-checkpoint" hidden>
+    <h2 id="titulo-checkpoint">Checkpoint humano</h2>
+    <p id="resumo-checkpoint"></p>
+    <p class="explicacao">Confira o resumo acima. O relatório com o veredito só é emitido se você aprovar.</p>
+    <div class="acoes">
+      <button type="button" class="botao botao-principal" id="botao-aprovar">Aprovar e emitir o relatório</button>
+      <button type="button" class="botao botao-secundario" id="botao-rejeitar">Rejeitar a revisão</button>
+    </div>
+  </section>
+
+  <section class="cartao" id="secao-relatorio" aria-labelledby="titulo-relatorio" hidden>
+    <h2 id="titulo-relatorio">Relatório da revisão</h2>
+    <div id="veredito" class="veredito"></div>
+    <dl class="resumo" id="resumo-risco"></dl>
+    <div id="clausulas"></div>
+    <div class="acoes">
+      <button type="button" class="botao botao-secundario" id="botao-baixar">Baixar relatório (.md)</button>
+      <button type="button" class="botao botao-secundario" id="botao-nova">Revisar outro contrato</button>
+    </div>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-regras">
+    <h2 id="titulo-regras">O que a revisão procura</h2>
+    <p class="explicacao">14 padrões de cláusulas abusivas comuns no direito brasileiro, cada um com a base legal citada (CDC e Código Civil). Nenhuma jurisprudência é inventada.</p>
+    <ul class="regras" id="lista-regras"></ul>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Aviso:</strong> este relatório é uma ferramenta de triagem — sinaliza cláusulas que merecem atenção e cita a base legal. Não é aconselhamento jurídico e não substitui a revisão de um advogado.</p>
+  <p><a href="https://github.com/ManoelVictorD/contrato-revisor">Código-fonte no GitHub</a> · <a href=".well-known/security.txt">security.txt</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
