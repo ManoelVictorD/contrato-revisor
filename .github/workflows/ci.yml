@@ -270,9 +270,9 @@ jobs:
       # SBOM CycloneDX (baseline A25) a partir do lockfile (uv export).
       - name: Gerar SBOM (CycloneDX)
         run: |
-          uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/requirements-sbom.txt
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt > requirements-sbom.txt
           pipx install cyclonedx-bom==9.0.2
-          cyclonedx-py requirements -i /tmp/requirements-sbom.txt -o sbom.cdx.json
+          cyclonedx-py requirements -i requirements-sbom.txt -o sbom.cdx.json
       - name: Enviar SBOM como artefato
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
