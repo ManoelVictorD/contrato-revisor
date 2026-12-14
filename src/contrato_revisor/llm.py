@@ -136,8 +136,7 @@ def _validar_url_http(url: str, *, exigir_https: bool = False) -> str:
         raise ValueError("A URL do provedor precisa de um host.")
     if partes.scheme == "http" and partes.hostname.lower() not in _HOSTS_LOOPBACK:
         raise ValueError(
-            "URL http só é aceita para provedor local (loopback); "
-            "provedor externo exige https."
+            "URL http só é aceita para provedor local (loopback); provedor externo exige https."
         )
     if exigir_https and partes.scheme != "https":
         raise ValueError("O provedor genérico exige URL https.")
@@ -224,8 +223,11 @@ class ProvedorLLM:
         _, truncado = montar_texto_clausula(clausula)
         if self.chamadas_realizadas >= MAXIMO_CHAMADAS_LLM:
             return ResultadoLLM(
-                achados=[], provedor=self.provedor, usado=False,
-                truncado=truncado, limite_chamadas=True,
+                achados=[],
+                provedor=self.provedor,
+                usado=False,
+                truncado=truncado,
+                limite_chamadas=True,
             )
         self.chamadas_realizadas += 1
         try:
@@ -235,7 +237,9 @@ class ProvedorLLM:
                 for item in _extrair_json(texto)
                 if (achado := _achado_de_json(item, clausula)) is not None
             ]
-            return ResultadoLLM(achados=achados, provedor=self.provedor, usado=True, truncado=truncado)
+            return ResultadoLLM(
+                achados=achados, provedor=self.provedor, usado=True, truncado=truncado
+            )
         except Exception:
             # Falha do LLM nunca quebra a análise: o motor de regras
             # (determinístico) assume. O erro não vaza detalhe (A8/A10).
@@ -276,43 +280,46 @@ class ProvedorLLM:
 
     def _chamar_http_com_chave(self, url: str, corpo: dict) -> str:
         chave = os.environ.get("CONTRATO_REVISOR_API_KEY", "")
-        return _chamar_http(
-            url, corpo, {"Authorization": f"Bearer {chave}"}, exigir_https=True
-        )
+        return _chamar_http(url, corpo, {"Authorization": f"Bearer {chave}"}, exigir_https=True)
+
 
 def analisar_com_llm(clausula: Clausula, provedor: ProvedorLLM) -> list[Achado]:
     """Análise combinada: regras (sempre) + LLM (segunda opinião, opcional)."""
     achados = analisar_clausula(clausula)
     resultado = provedor.analisar(clausula)
     if resultado.truncado:
-        achados.append(Achado(
-            regra_id="llm-truncamento",
-            titulo="Cláusula longa: segunda opinião do LLM viu só o início",
-            risco=NivelRisco.BAIXO,
-            base_legal="CDC, art. 6º, III (informação clara)",
-            explicacao=(
-                f"A cláusula tem {len(clausula.texto)} caracteres e o provedor de LLM "
-                f"recebe no máximo {MAXIMO_CARACTERES_LLM}; o restante foi analisado "
-                "só pelo motor de regras."
-            ),
-            recomendacao="Revisar manualmente o trecho além do limite ou dividir a cláusula.",
-            trecho=clausula.texto[:200],
-            origem="llm",
-        ))
+        achados.append(
+            Achado(
+                regra_id="llm-truncamento",
+                titulo="Cláusula longa: segunda opinião do LLM viu só o início",
+                risco=NivelRisco.BAIXO,
+                base_legal="CDC, art. 6º, III (informação clara)",
+                explicacao=(
+                    f"A cláusula tem {len(clausula.texto)} caracteres e o provedor de LLM "
+                    f"recebe no máximo {MAXIMO_CARACTERES_LLM}; o restante foi analisado "
+                    "só pelo motor de regras."
+                ),
+                recomendacao="Revisar manualmente o trecho além do limite ou dividir a cláusula.",
+                trecho=clausula.texto[:200],
+                origem="llm",
+            )
+        )
     if resultado.limite_chamadas:
-        achados.append(Achado(
-            regra_id="llm-limite-chamadas",
-            titulo="Teto de chamadas ao LLM atingido nesta análise",
-            risco=NivelRisco.BAIXO,
-            base_legal="CDC, art. 6º, III (informação clara)",
-            explicacao=(
-                f"O limite de {MAXIMO_CHAMADAS_LLM} chamadas ao provedor foi atingido; "
-                "esta cláusula foi analisada só pelo motor de regras."
-            ),
-            recomendacao="Revisar o contrato em partes para obter a segunda opinião em tudo.",
-            trecho=clausula.texto[:200],
-            origem="llm",
-        ))
+        achados.append(
+            Achado(
+                regra_id="llm-limite-chamadas",
+                titulo="Teto de chamadas ao LLM atingido nesta análise",
+                risco=NivelRisco.BAIXO,
+                base_legal="CDC, art. 6º, III (informação clara)",
+                explicacao=(
+                    f"O limite de {MAXIMO_CHAMADAS_LLM} chamadas ao provedor foi atingido; "
+                    "esta cláusula foi analisada só pelo motor de regras."
+                ),
+                recomendacao="Revisar o contrato em partes para obter a segunda opinião em tudo.",
+                trecho=clausula.texto[:200],
+                origem="llm",
+            )
+        )
     if resultado.usado:
         titulos_regras = {normalizar(a.titulo) for a in achados}
         for achado in resultado.achados:

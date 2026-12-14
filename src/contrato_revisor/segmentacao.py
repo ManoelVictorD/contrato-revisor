@@ -101,7 +101,9 @@ def _preambulo(texto: str, inicio_primeira: int) -> Clausula | None:
         primeira = linhas[0]
         letras = [c for c in primeira if c.isalpha()]
         caixa_alta = letras and sum(c.isupper() for c in letras) / len(letras) >= 0.7
-        if len(primeira) <= 120 and (caixa_alta or primeira.lower().startswith(("contrato", "termo"))):
+        if len(primeira) <= 120 and (
+            caixa_alta or primeira.lower().startswith(("contrato", "termo"))
+        ):
             linhas = linhas[1:]
     linhas = [linha for linha in linhas if not (linha.startswith("(") and linha.endswith(")"))]
     corpo = "\n".join(linhas).strip()
@@ -115,7 +117,8 @@ def _aplicar_tetos(clausulas: list[Clausula]) -> list[Clausula]:
     erro claro, nunca truncar em silêncio nem chamar o LLM sem limite."""
     if len(clausulas) > MAXIMO_CLAUSULAS:
         raise EntradaInvalida(
-            f"O contrato tem mais de {MAXIMO_CLAUSULAS} cláusulas; divida o texto e revise por partes."
+            f"O contrato tem mais de {MAXIMO_CLAUSULAS} cláusulas; "
+            "divida o texto e revise por partes."
         )
     for clausula in clausulas:
         if len(clausula.texto) > TAMANHO_MAXIMO_CLAUSULA:

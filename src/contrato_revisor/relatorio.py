@@ -58,17 +58,24 @@ def para_markdown(relatorio: Relatorio) -> str:
             f"{NivelRisco(nivel).rotulo}: {quantidade}" for nivel, quantidade in contagem.items()
         )
     )
-    linhas.append(f"- Aprovado no checkpoint humano por: {escapar_markdown(relatorio.revisor_humano) or '—'}")
+    linhas.append(
+        f"- Aprovado no checkpoint humano por: {escapar_markdown(relatorio.revisor_humano) or '—'}"
+    )
     linhas += ["", "## Cláusulas analisadas", ""]
     for analise in relatorio.analises:
-        linhas.append(f"### {escapar_markdown(analise.clausula.referencia)} — risco {analise.risco.rotulo}")
+        linhas.append(
+            f"### {escapar_markdown(analise.clausula.referencia)} — risco {analise.risco.rotulo}"
+        )
         linhas.append("")
         if not analise.achados:
             linhas.append("Nenhum risco detectado nesta cláusula.")
             linhas.append("")
             continue
         for achado in analise.achados:
-            linhas.append(f"- **[{achado.risco.rotulo}] {escapar_markdown(achado.titulo)}** ({escapar_markdown(achado.regra_id)})")
+            linhas.append(
+                f"- **[{achado.risco.rotulo}] {escapar_markdown(achado.titulo)}** "
+                f"({escapar_markdown(achado.regra_id)})"
+            )
             linhas.append(f"  - Base legal: {escapar_markdown(achado.base_legal)}")
             linhas.append(f"  - Por quê: {escapar_markdown(achado.explicacao)}")
             linhas.append(f"  - O que fazer: {escapar_markdown(achado.recomendacao)}")
