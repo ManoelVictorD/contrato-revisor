@@ -25,7 +25,7 @@ Uma pequena empresa assina um contrato sem revisar e só descobre a cláusula ab
 
 ```bash
 # Instalar (Python 3.12+)
-pip install -e .
+uv sync --frozen  # respeita o uv.lock (nunca regenera)
 
 # Analisar um contrato (o checkpoint humano pergunta antes de emitir)
 contrato-revisor analisar contrato.txt
@@ -72,8 +72,8 @@ O veredito é calculado pela pontuação: cada achado soma o peso do seu nível 
 
 ```bash
 # Ambiente (uv gera o lockfile; o venv local também serve)
-python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
-uv lock
+uv sync --frozen --extra dev
+# uv.lock é a fonte da verdade: --frozen falha se o lock divergir do pyproject
 
 # Testes (57 testes: grafo, estados, checkpoints, regras, CLI, fuzz)
 PYTHONPATH=src pytest
@@ -123,3 +123,6 @@ tests/            # Suíte de testes (inclui fuzzing do parser)
 ## Licença
 
 MIT — veja [`LICENSE`](LICENSE).
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

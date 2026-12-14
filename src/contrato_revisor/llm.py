@@ -34,6 +34,7 @@ from dataclasses import dataclass
 
 from .modelos import Achado, Clausula, NivelRisco
 from .regras import analisar_clausula, normalizar
+from .validacao import MAXIMO_CARACTERES_LLM, MAXIMO_CHAMADAS_LLM
 
 PROMPT_SISTEMA = (
     "Você é um revisor de contratos brasileiros. Analise APENAS a cláusula "
@@ -58,6 +59,8 @@ class ResultadoLLM:
     achados: list[Achado]
     provedor: str
     usado: bool  # False quando o fallback por regras foi usado
+    truncado: bool = False  # cláusula cortada no teto de caracteres do LLM
+    limite_chamadas: bool = False  # teto global de chamadas atingido
 
 
 def _achado_de_json(item: dict, clausula: Clausula) -> Achado | None:
@@ -114,12 +117,15 @@ def _extrair_json(resposta: str) -> list[dict]:
     return dados if isinstance(dados, list) else []
 
 
-def _validar_url_http(url: str) -> str:
-    """Valida a URL do provedor: só http/https, sem credencial embutida.
+_HOSTS_LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
-    Mitiga SSRF (baseline B10): a URL vem de variável de ambiente do
-    operador, mas nunca é usada sem checar o esquema — ``file:`` e outros
-    esquemas são recusados antes de qualquer requisição.
+
+def _validar_url_http(url: str, *, exigir_https: bool = False) -> str:
+    """Valida a URL do provedor (auditoria 14/12).
+
+    ``generico`` (chave + contrato de terceiros): https obrigatório —
+    http só é aceito para loopback (Ollama local), onde nada sai da
+    máquina. Sem credencial embutida, sem esquema exótico (anti-SSRF).
     """
     partes = urllib.parse.urlparse(url)
     if partes.scheme not in ("http", "https"):
@@ -128,24 +134,78 @@ def _validar_url_http(url: str) -> str:
         raise ValueError("A URL do provedor não pode ter credencial embutida.")
     if not partes.hostname:
         raise ValueError("A URL do provedor precisa de um host.")
+    if partes.scheme == "http" and partes.hostname.lower() not in _HOSTS_LOOPBACK:
+        raise ValueError(
+            "URL http só é aceita para provedor local (loopback); "
+            "provedor externo exige https."
+        )
+    if exigir_https and partes.scheme != "https":
+        raise ValueError("O provedor genérico exige URL https.")
     return url
 
 
-def _chamar_http(url: str, corpo: dict, cabecalhos: dict[str, str], timeout: int = 60) -> str:
-    """Chamada HTTP com timeout (baseline A20) e sem vazar segredo em erro."""
-    _validar_url_http(url)
+class _RedirectSeguro(urllib.request.HTTPRedirectHandler):
+    """Redirect sem vazar Authorization (auditoria 14/12).
+
+    Downgrade https->http é recusado; em redirect para outro host, o
+    header Authorization é removido antes de seguir.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN202
+        partes_novas = urllib.parse.urlparse(newurl)
+        partes_antigas = urllib.parse.urlparse(req.full_url)
+        if partes_novas.scheme not in ("http", "https"):
+            raise urllib.error.HTTPError(newurl, code, "redirect recusado", headers, fp)
+        if partes_antigas.scheme == "https" and partes_novas.scheme != "https":
+            raise urllib.error.HTTPError(newurl, code, "redirect https->http recusado", headers, fp)
+        nova = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if nova is not None and partes_novas.hostname != partes_antigas.hostname:
+            for chave in list(nova.headers):
+                if chave.lower() == "authorization":
+                    del nova.headers[chave]
+            for chave in list(getattr(nova, "unredirected_hdrs", {})):
+                if chave.lower() == "authorization":
+                    del nova.unredirected_hdrs[chave]
+        return nova
+
+
+def _chamar_http(
+    url: str,
+    corpo: dict,
+    cabecalhos: dict[str, str],
+    timeout: int = 60,
+    *,
+    exigir_https: bool = False,
+) -> str:
+    """Chamada HTTP com timeout, redirect seguro e erro genérico (A8/A20)."""
+    _validar_url_http(url, exigir_https=exigir_https)
     requisicao = urllib.request.Request(
         url,
         data=json.dumps(corpo).encode("utf-8"),
         headers={"Content-Type": "application/json", **cabecalhos},
         method="POST",
     )
+    abridor = urllib.request.build_opener(_RedirectSeguro())
     try:
-        with urllib.request.urlopen(requisicao, timeout=timeout) as resposta:  # nosec B310
+        with abridor.open(requisicao, timeout=timeout) as resposta:
             return resposta.read(_TAMANHO_MAXIMO_RESPOSTA + 1).decode("utf-8", errors="replace")
     except (urllib.error.URLError, TimeoutError, OSError) as erro:
-        # Erro genérico para o usuário; o detalhe não vaza (baseline A8).
         raise RuntimeError("O provedor de LLM não respondeu.") from erro
+
+
+_MARCA_CLAUSULA = re.compile(r"</?\s*CLAUSULA\s*>", re.IGNORECASE)
+
+
+def montar_texto_clausula(clausula: Clausula) -> tuple[str, bool]:
+    """Texto da cláusula para o prompt: delimitador neutralizado + teto.
+
+    Um ``</CLAUSULA>`` dentro do contrato não pode fechar o delimitador
+    e virar instrução (prompt injection); o corte em
+    MAXIMO_CARACTERES_LLM é sinalizado (truncado=True), nunca silencioso.
+    """
+    truncado = len(clausula.texto) > MAXIMO_CARACTERES_LLM
+    texto = _MARCA_CLAUSULA.sub("[marca removida]", clausula.texto[:MAXIMO_CARACTERES_LLM])
+    return f"<CLAUSULA>\n{texto}\n</CLAUSULA>", truncado
 
 
 class ProvedorLLM:
@@ -155,11 +215,19 @@ class ProvedorLLM:
         self.provedor = (provedor or os.environ.get("CONTRATO_REVISOR_PROVEDOR", "mock")).lower()
         if self.provedor not in ("mock", "ollama", "generico"):
             raise ValueError(f"Provedor desconhecido: {self.provedor}")
+        self.chamadas_realizadas = 0
 
     def analisar(self, clausula: Clausula) -> ResultadoLLM:
         """Analisa uma cláusula com o LLM; em qualquer falha, usa as regras."""
         if self.provedor == "mock":
             return ResultadoLLM(achados=[], provedor="mock", usado=False)
+        _, truncado = montar_texto_clausula(clausula)
+        if self.chamadas_realizadas >= MAXIMO_CHAMADAS_LLM:
+            return ResultadoLLM(
+                achados=[], provedor=self.provedor, usado=False,
+                truncado=truncado, limite_chamadas=True,
+            )
+        self.chamadas_realizadas += 1
         try:
             texto = self._consultar(clausula)
             achados = [
@@ -167,14 +235,15 @@ class ProvedorLLM:
                 for item in _extrair_json(texto)
                 if (achado := _achado_de_json(item, clausula)) is not None
             ]
-            return ResultadoLLM(achados=achados, provedor=self.provedor, usado=True)
+            return ResultadoLLM(achados=achados, provedor=self.provedor, usado=True, truncado=truncado)
         except Exception:
             # Falha do LLM nunca quebra a análise: o motor de regras
             # (determinístico) assume. O erro não vaza detalhe (A8/A10).
-            return ResultadoLLM(achados=[], provedor=self.provedor, usado=False)
+            return ResultadoLLM(achados=[], provedor=self.provedor, usado=False, truncado=truncado)
 
     def _consultar(self, clausula: Clausula) -> str:
-        prompt = f"{PROMPT_SISTEMA}\n\n<CLAUSULA>\n{clausula.texto[:8000]}\n</CLAUSULA>"
+        texto_clausula, _ = montar_texto_clausula(clausula)
+        prompt = f"{PROMPT_SISTEMA}\n\n{texto_clausula}"
         if self.provedor == "ollama":
             url = os.environ.get("CONTRATO_REVISOR_OLLAMA_URL", "http://localhost:11434")
             modelo = os.environ.get("CONTRATO_REVISOR_MODELO", "llama3.1")
@@ -195,7 +264,7 @@ class ProvedorLLM:
             "model": modelo,
             "messages": [
                 {"role": "system", "content": PROMPT_SISTEMA},
-                {"role": "user", "content": f"<CLAUSULA>\n{clausula.texto[:8000]}\n</CLAUSULA>"},
+                {"role": "user", "content": texto_clausula},
             ],
             "temperature": 0.0,
         }
@@ -205,29 +274,45 @@ class ProvedorLLM:
             return ""
         return str(escolhas[0].get("message", {}).get("content", ""))
 
-    def _chamar_http_com_chave(self, url: str, corpo: dict) -> str:  # pragma: no cover
+    def _chamar_http_com_chave(self, url: str, corpo: dict) -> str:
         chave = os.environ.get("CONTRATO_REVISOR_API_KEY", "")
-        _validar_url_http(url)
-        requisicao = urllib.request.Request(
-            url,
-            data=json.dumps(corpo).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {chave}",
-            },
-            method="POST",
+        return _chamar_http(
+            url, corpo, {"Authorization": f"Bearer {chave}"}, exigir_https=True
         )
-        try:
-            with urllib.request.urlopen(requisicao, timeout=60) as resposta:  # nosec B310
-                return resposta.read(_TAMANHO_MAXIMO_RESPOSTA + 1).decode("utf-8", errors="replace")
-        except (urllib.error.URLError, TimeoutError, OSError) as erro:
-            raise RuntimeError("O provedor de LLM não respondeu.") from erro
-
 
 def analisar_com_llm(clausula: Clausula, provedor: ProvedorLLM) -> list[Achado]:
     """Análise combinada: regras (sempre) + LLM (segunda opinião, opcional)."""
     achados = analisar_clausula(clausula)
     resultado = provedor.analisar(clausula)
+    if resultado.truncado:
+        achados.append(Achado(
+            regra_id="llm-truncamento",
+            titulo="Cláusula longa: segunda opinião do LLM viu só o início",
+            risco=NivelRisco.BAIXO,
+            base_legal="CDC, art. 6º, III (informação clara)",
+            explicacao=(
+                f"A cláusula tem {len(clausula.texto)} caracteres e o provedor de LLM "
+                f"recebe no máximo {MAXIMO_CARACTERES_LLM}; o restante foi analisado "
+                "só pelo motor de regras."
+            ),
+            recomendacao="Revisar manualmente o trecho além do limite ou dividir a cláusula.",
+            trecho=clausula.texto[:200],
+            origem="llm",
+        ))
+    if resultado.limite_chamadas:
+        achados.append(Achado(
+            regra_id="llm-limite-chamadas",
+            titulo="Teto de chamadas ao LLM atingido nesta análise",
+            risco=NivelRisco.BAIXO,
+            base_legal="CDC, art. 6º, III (informação clara)",
+            explicacao=(
+                f"O limite de {MAXIMO_CHAMADAS_LLM} chamadas ao provedor foi atingido; "
+                "esta cláusula foi analisada só pelo motor de regras."
+            ),
+            recomendacao="Revisar o contrato em partes para obter a segunda opinião em tudo.",
+            trecho=clausula.texto[:200],
+            origem="llm",
+        ))
     if resultado.usado:
         titulos_regras = {normalizar(a.titulo) for a in achados}
         for achado in resultado.achados:

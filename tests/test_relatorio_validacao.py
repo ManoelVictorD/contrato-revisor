@@ -107,3 +107,28 @@ def test_escapar_html_neutraliza_xss():
 def test_nivel_risco_pesos():
     assert NivelRisco.BAIXO.peso == 0
     assert NivelRisco.CRITICO.peso > NivelRisco.ALTO.peso > NivelRisco.MEDIO.peso
+
+
+def test_markdown_escapa_titulo_hostil():
+    from contrato_revisor.modelos import Achado, AnaliseClausula, Clausula, NivelRisco, Relatorio
+    from contrato_revisor.relatorio import para_markdown
+
+    relatorio = Relatorio(
+        titulo_contrato="# Título\n<script>alert(1)</script> [clique](https://exemplo.invalid)",
+        total_clausulas=1,
+        analises=[AnaliseClausula(
+            clausula=Clausula(numero=1, titulo="X | Y", texto="t"),
+            achados=[Achado(
+                regra_id="r", titulo="**negrito**", risco=NivelRisco.ALTO,
+                base_legal="CDC, art. 51", explicacao="linha1\n# injeção",
+                recomendacao="ok", trecho="<img src=x>",
+            )],
+        )],
+        veredito="Risco alto", pontuacao_risco=3, aprovado_humano=True,
+        revisor_humano="[revisor](https://exemplo.invalid)",
+    )
+    md = para_markdown(relatorio)
+    assert "<script>" not in md
+    assert "[clique](https://exemplo.invalid)" not in md
+    assert "\\# injeção" in md
+    assert "<img" not in md

@@ -178,9 +178,30 @@
       if (nums.length >= 2) matches = nums;
     }
     if (matches.length < 2) {
+      if (texto.trim().length > 20000) {
+        throw new Error("Uma cláusula excede 20000 caracteres; verifique as quebras de cláusula.");
+      }
       return [{ numero: 1, titulo: "", texto: texto.trim() }];
     }
     var clausulas = [];
+    // Preâmbulo como cláusula 0 (espelho de segmentacao.py): risco fora
+    // de cláusula numerada não some da análise. Título e nota entre
+    // parênteses não são cláusula.
+    var bruto = texto.slice(0, matches[0].index).trim();
+    if (bruto) {
+      var linhasPre = bruto.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+      if (linhasPre.length) {
+        var primeira = linhasPre[0];
+        var letras = primeira.replace(/[^A-Za-zÀ-ÿ]/g, "");
+        var maiusculas = letras.replace(/[^A-ZÀ-Þ]/g, "").length;
+        if (primeira.length <= 120 && letras && (maiusculas / letras.length >= 0.7 ||
+            /^(contrato|termo)/i.test(primeira))) linhasPre = linhasPre.slice(1);
+      }
+      linhasPre = linhasPre.filter(function (l) { return !(l[0] === "(" && l[l.length - 1] === ")"); });
+      if (linhasPre.length) {
+        clausulas.push({ numero: 0, titulo: "Preâmbulo", texto: linhasPre.join("\n") });
+      }
+    }
     for (var i = 0; i < matches.length; i++) {
       var match = matches[i];
       var inicio = match.index + match[0].length;
@@ -190,14 +211,23 @@
       var titulo = (match[2] || "").trim().replace(/^[-–—:. ]+/, "").replace(/\.$/, "");
       clausulas.push({ numero: paraNumero(match[1]) || clausulas.length + 1, titulo: titulo, texto: corpo });
     }
-    var numeros = clausulas.map(function (c) { return c.numero; });
+    var semPreambulo = clausulas.filter(function (c) { return c.numero !== 0; });
+    var numeros = semPreambulo.map(function (c) { return c.numero; });
     var ordenados = numeros.slice().sort(function (a, b) { return a - b; });
     var emOrdem = numeros.every(function (n, idx) { return n === ordenados[idx]; });
     var unicos = new Set(numeros).size === numeros.length;
     if (!emOrdem || !unicos) {
-      clausulas = clausulas.map(function (c, idx) {
-        return { numero: idx + 1, titulo: c.titulo, texto: c.texto };
+      var proximo = 1;
+      clausulas = clausulas.map(function (c) {
+        return c.numero === 0 ? c : { numero: proximo++, titulo: c.titulo, texto: c.texto };
       });
+    }
+    // Tetos espelhados de validacao.py: rejeitar, nunca truncar em silêncio.
+    if (clausulas.length > 500) throw new Error("O contrato tem mais de 500 cláusulas; divida o texto.");
+    for (var j = 0; j < clausulas.length; j++) {
+      if (clausulas[j].texto.length > 20000) {
+        throw new Error("Uma cláusula excede 20000 caracteres; verifique as quebras de cláusula.");
+      }
     }
     return clausulas;
   }
@@ -344,6 +374,10 @@
         " achados, pontuação de risco " + pontuacao + ".";
       secaoCheckpoint.hidden = false;
       secaoCheckpoint.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }).catch(function (erro) {
+      // Teto de cláusulas/tamanho: erro em tela, console silencioso (A39).
+      mostrarErro(erro && erro.message ? erro.message : "Não foi possível segmentar o contrato.");
+      resetarGrafo();
     });
   }
 
@@ -377,7 +411,7 @@
     listaEl.textContent = "";
     resultado.analises.forEach(function (analise) {
       var bloco = el("article", null, "clausula");
-      var titulo = el("h3", "Cláusula " + analise.clausula.numero +
+      var titulo = el("h3", (analise.clausula.numero === 0 ? "Preâmbulo" : "Cláusula " + analise.clausula.numero) +
         (analise.clausula.titulo ? " — " + analise.clausula.titulo : ""));
       var selo = el("span", "risco " + ROTULO[analise.risco], "selo-risco " + analise.risco);
       titulo.appendChild(selo);
@@ -401,6 +435,11 @@
     secaoRelatorio.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  function escaparMarkdown(texto) {
+    return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/([\\`*_[\]()#|!~])/g, "\\$1").replace(/\s*\n\s*/g, " ");
+  }
+
   function gerarMarkdown() {
     if (!resultado) return "";
     var linhas = ["# Revisão de contrato", "", "**Veredito:** " + resultado.veredito, "",
@@ -409,8 +448,9 @@
       "- Pontuação de risco: " + resultado.pontuacao, "",
       "## Cláusulas analisadas", ""];
     resultado.analises.forEach(function (analise) {
-      linhas.push("### Cláusula " + analise.clausula.numero +
-        (analise.clausula.titulo ? " — " + analise.clausula.titulo : "") +
+      linhas.push("### " + (analise.clausula.numero === 0 ? "Preâmbulo" : "Cláusula " + analise.clausula.numero) +
+        (analise.clausula.titulo && analise.clausula.numero !== 0
+          ? " — " + escaparMarkdown(analise.clausula.titulo) : "") +
         " — risco " + ROTULO[analise.risco]);
       linhas.push("");
       if (analise.achados.length === 0) {

@@ -49,6 +49,8 @@ class Clausula:
 
     @property
     def referencia(self) -> str:
+        if self.numero == 0:
+            return "Preâmbulo"
         titulo = f" — {self.titulo}" if self.titulo else ""
         return f"Cláusula {self.numero}{titulo}"
 

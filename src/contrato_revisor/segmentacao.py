@@ -19,7 +19,13 @@ from __future__ import annotations
 import re
 
 from .modelos import Clausula
-from .validacao import TAMANHO_MAXIMO_TEXTO, validar_texto
+from .validacao import (
+    MAXIMO_CLAUSULAS,
+    TAMANHO_MAXIMO_CLAUSULA,
+    TAMANHO_MAXIMO_TEXTO,
+    EntradaInvalida,
+    validar_texto,
+)
 
 # "CLÁUSULA PRIMEIRA", "CLÁUSULA 1ª", "CLÁUSULA 1", "Cláusula 2."
 _PADRAO_CLAUSULA = re.compile(
@@ -79,6 +85,47 @@ def _limpar_titulo(titulo: str | None) -> str:
     return titulo[:80].rstrip(".")
 
 
+def _preambulo(texto: str, inicio_primeira: int) -> Clausula | None:
+    """Preâmbulo como cláusula 0 (auditoria 14/12).
+
+    Risco fora de cláusula numerada (ex.: multa no preâmbulo) não pode
+    sumir da análise. Título (1ª linha curta em caixa alta ou começando
+    por CONTRATO/TERMO) e nota entre parênteses não são cláusula; o
+    restante do texto antes da primeira cláusula vira a cláusula 0.
+    """
+    bruto = texto[:inicio_primeira].strip()
+    if not bruto:
+        return None
+    linhas = [linha.strip() for linha in bruto.splitlines() if linha.strip()]
+    if linhas:
+        primeira = linhas[0]
+        letras = [c for c in primeira if c.isalpha()]
+        caixa_alta = letras and sum(c.isupper() for c in letras) / len(letras) >= 0.7
+        if len(primeira) <= 120 and (caixa_alta or primeira.lower().startswith(("contrato", "termo"))):
+            linhas = linhas[1:]
+    linhas = [linha for linha in linhas if not (linha.startswith("(") and linha.endswith(")"))]
+    corpo = "\n".join(linhas).strip()
+    if not corpo:
+        return None
+    return Clausula(numero=0, titulo="Preâmbulo", texto=corpo)
+
+
+def _aplicar_tetos(clausulas: list[Clausula]) -> list[Clausula]:
+    """Tetos declarados são aplicados (auditoria 14/12): rejeitar com
+    erro claro, nunca truncar em silêncio nem chamar o LLM sem limite."""
+    if len(clausulas) > MAXIMO_CLAUSULAS:
+        raise EntradaInvalida(
+            f"O contrato tem mais de {MAXIMO_CLAUSULAS} cláusulas; divida o texto e revise por partes."
+        )
+    for clausula in clausulas:
+        if len(clausula.texto) > TAMANHO_MAXIMO_CLAUSULA:
+            raise EntradaInvalida(
+                f"Uma cláusula excede {TAMANHO_MAXIMO_CLAUSULA} caracteres; "
+                "verifique se o texto foi colado sem quebras de cláusula."
+            )
+    return clausulas
+
+
 def segmentar(texto: str) -> list[Clausula]:
     """Divide o texto do contrato em cláusulas numeradas.
 
@@ -96,7 +143,7 @@ def segmentar(texto: str) -> list[Clausula]:
             matches = numerados
 
     if len(matches) < 2:
-        return [Clausula(numero=1, titulo="", texto=texto.strip())]
+        return _aplicar_tetos([Clausula(numero=1, titulo="", texto=texto.strip())])
 
     clausulas: list[Clausula] = []
     for indice, match in enumerate(matches):
@@ -119,7 +166,10 @@ def segmentar(texto: str) -> list[Clausula]:
         clausulas = [
             Clausula(numero=i + 1, titulo=c.titulo, texto=c.texto) for i, c in enumerate(clausulas)
         ]
-    return clausulas
+    preambulo = _preambulo(texto, matches[0].start())
+    if preambulo is not None:
+        clausulas = [preambulo, *clausulas]
+    return _aplicar_tetos(clausulas)
 
 
 __all__ = ["segmentar", "TAMANHO_MAXIMO_TEXTO"]

@@ -141,7 +141,10 @@ class GrafoRevisao:
     def _no_segmentacao(self, estado: EstadoRevisao) -> EstadoRevisao:
         if estado.get("erro"):
             return {"etapas": _registrar_etapa(estado, "segmentacao:pulada")}
-        clausulas = segmentar(estado["texto"])
+        try:
+            clausulas = segmentar(estado["texto"])
+        except EntradaInvalida as erro:
+            return {"erro": str(erro), "etapas": _registrar_etapa(estado, "segmentacao:rejeitada")}
         return {
             "clausulas": [
                 {"numero": c.numero, "titulo": c.titulo, "texto": c.texto} for c in clausulas

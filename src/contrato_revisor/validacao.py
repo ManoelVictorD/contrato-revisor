@@ -17,6 +17,12 @@ TAMANHO_MAXIMO_TEXTO = 500_000
 # colado sem quebra de linha; a segmentação degrada com graça.
 TAMANHO_MAXIMO_CLAUSULA = 20_000
 MAXIMO_CLAUSULAS = 500
+# Teto global de chamadas pagas ao LLM por análise (auditoria 14/12):
+# mesmo com 500 cláusulas, no máximo 100 vão ao provedor; o resto fica
+# só com o motor de regras, com aviso no achado (nunca custo sem limite).
+MAXIMO_CHAMADAS_LLM = 100
+# Caracteres da cláusula enviados ao LLM por chamada (truncamento sinalizado).
+MAXIMO_CARACTERES_LLM = 8_000
 
 
 class EntradaInvalida(ValueError):

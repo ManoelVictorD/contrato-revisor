@@ -64,3 +64,28 @@ def test_numeracao_romana():
     texto = "CLÁUSULA I — DO OBJETO\nTexto um.\n\nCLÁUSULA II — DO PREÇO\nTexto dois."
     clausulas = segmentar(texto)
     assert [c.numero for c in clausulas] == [1, 2]
+
+
+# --- Auditoria 14/12 (bloco B): preâmbulo e tetos ---
+def test_preambulo_com_risco_vira_clausula_zero():
+    texto = (
+        "CONTRATO DE SERVIÇOS\nMulta rescisória de 50% no preâmbulo.\n\n"
+        "CLÁUSULA PRIMEIRA — DO OBJETO\nO objeto é X.\n\n"
+        "CLÁUSULA SEGUNDA — DO PREÇO\nO preço é Y."
+    )
+    clausulas = segmentar(texto)
+    assert clausulas[0].numero == 0
+    assert "Multa rescisória de 50%" in clausulas[0].texto
+    assert [c.numero for c in clausulas] == [0, 1, 2]
+
+
+def test_teto_de_clausulas_aplicado():
+    texto = "\n\n".join(f"CLÁUSULA {i} — X\nTexto da cláusula {i}." for i in range(1, 502))
+    with pytest.raises(EntradaInvalida):
+        segmentar(texto)
+
+
+def test_teto_de_tamanho_da_clausula_aplicado():
+    texto = "CLÁUSULA 1 — X\n" + "a" * 20_001 + "\n\nCLÁUSULA 2 — Y\nTexto."
+    with pytest.raises(EntradaInvalida):
+        segmentar(texto)

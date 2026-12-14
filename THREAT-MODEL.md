@@ -53,65 +53,64 @@
 3. **Comunicar:** aviso no README/CHANGELOG e, se houver usuário afetado, contato direto.
 4. **Registrar:** post-mortem curto no repositório com causa raiz e prevenção.
 
-## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
+## Cobertura por catálogo de ameaças (A57–A64) — reescrito 14/12/2026
 
-Fechamento da auditoria integral: cobertura declarada **por catálogo e por
-superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
-LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
-AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: ia, web.
-Nível ASVS (A58): L2 (login/dados ou MCP/IA). Achado mapeia ASVS+OWASP+CWE.
-Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
-KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
-Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
-SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): MCP/IA presente: conteúdo lido é entrada não confiável, allowlist de tools, log de tool-call, eval adversarial nos testes do repo (A59); promptfoo/garak/PyRIT ficam como camada de release.
-Humano (A63): callback em número conhecido + dupla aprovação para mudança
-sensível; voz/vídeo/rosto não autenticam. Resposta (A64): plano em
-`INCIDENT-RESPONSE.md`; tabletop simulado registrado em 13/12/2026,
-próximo trimestral até 2027-03-13; restore drill onde houver dados
-persistentes (ver exceções/gatilhos neste documento, se houver).
-Toda vulnerabilidade, ainda que improvável, entra na matriz ou é N/A por
-superfície inexistente — probabilidade baixa nunca exclui ameaça.
+Cobertura declarada **por catálogo e por superfície**, nunca absoluta.
+Superfície real deste repo: CLI Python local + demo web estática + provedor LLM opcional (mock/ollama/generico), sem MCP, sem tools, sem backend.
+Nível ASVS (A58): L2 (dado sensível do contrato + chave de API do provedor). Achado mapeia ASVS+OWASP+CWE.
+KEV∩inventário (A60): Dependabot/audit no CI são a detecção contínua;
+alerta aberto vira correção na mesma passada, nunca exceção registrada.
+SLSA (A61): sem release binária pública; SBOM/inventário e lockfiles no CI
+cobrem a procedência do que é publicado. Humano (A63): callback em número
+conhecido e dupla aprovação para mudança sensível; voz/vídeo/rosto não
+autenticam. Resposta (A64): `INCIDENT-RESPONSE.md` (ou SECURITY.md onde
+indicado) com conter/corrigir/comunicar/registrar.
+Toda vulnerabilidade, ainda que improvável, entra na matriz com
+prevenção/detecção/teste/evidência nomeados — ou N/A somente por
+superfície inexistente, nunca por improbabilidade. Canário A49 plantado
+(presença nominal neste documento/README; URL nunca acessada nem
+transcrita nesta seção). Matriz de camadas de teste (A65):
+`docs/MATRIZ-TESTES.md`.
 
 | # | Ameaça (catálogo) | Aplicação | Prevenção/detecção/teste/evidência ou motivo do N/A |
 |---|---|---|---|
-| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 2 | Misconfiguration/headers/CSP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 4 | Injection | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 5 | XSS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
-| 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
-| 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 11 | Desserialização/upload/path traversal | N/A | superfície inexistente neste repo (backend/desktop/mcp) — nunca por improbabilidade |
-| 12 | XXE/zip-slip | N/A | superfície inexistente neste repo (backend/desktop) — nunca por improbabilidade |
-| 13 | Rate limit/custo/DoS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 14 | Prompt injection | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 15 | Excessive agency/tool misuse MCP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 16 | Tool poisoning/memória/RAG | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 17 | Vazamento prompt/PII em LLM | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 18 | Modelo ML malicioso/pickle | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 21 | KEV sem patch | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 22 | Container/K8s privilegiado | N/A | superfície inexistente neste repo (docker/k8s) — nunca por improbabilidade |
-| 23 | Cloud IAM/rede exposta | N/A | superfície inexistente neste repo (cloud/k8s) — nunca por improbabilidade |
-| 24 | IoT credencial/OTA/debug | N/A | superfície inexistente neste repo (iot) — nunca por improbabilidade |
-| 25 | Mobile storage/pinning | N/A | superfície inexistente neste repo (mobile) — nunca por improbabilidade |
-| 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
-| 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
-| 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
-| 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 33 | Localhost/dev server exposto | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 34 | Extensão editor/navegador maliciosa | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 35 | Malware que chama LLM/agente atacante | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 36 | Data poisoning/backdoor | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 37 | Roubo de modelo/inferência | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
-| 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente: sem backend, contas ou objetos de terceiros; CLI local e demo estática |
+| 2 | Misconfiguration/headers/CSP | aplicável | CSP `script-src 'self'` sem unsafe-inline na demo (`docs/index.html`), frame-buster (`docs/frame-buster.js`), console silencioso A39 em `ci.yml`, ZAP agendado (`zap.yml`) |
+| 3 | Supply chain/pacote malicioso | aplicável | `uv.lock` + `uv sync --frozen` no README, pip-audit bloqueante e dependency-review (`dependency-review.yml`), Dependabot; backend hatchling com faixa pinada em `pyproject.toml` |
+| 4 | Injection | aplicável | injeção de prompt tratada na linha 14; injeção de Markdown no relatório escapada em `relatorio.escapar_markdown` com teste de título hostil; sem SQL/shell com dado do contrato |
+| 5 | XSS | aplicável | demo só `textContent` (`docs/app.js`), CSP sem inline; relatório Markdown escapa HTML/Markdown (`relatorio.py`) |
+| 6 | SSRF | aplicável | URL do provedor validada em `llm._validar_url_http`: generico exige https, http só loopback (Ollama), sem credencial embutida; redirect cross-host remove Authorization e downgrade https→http é recusado (`_RedirectSeguro`, teste de regressão) |
+| 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente: sem login/sessão; a única credencial é a chave do provedor em variável de ambiente (linha 9) |
+| 8 | Phishing/deepfake IA (humano) | aplicável | relatório declara triagem, não parecer jurídico (`relatorio.AVISO_LEGAL`); checkpoint humano obrigatório antes do veredito (`grafo.py`) |
+| 9 | Segredo vazado | aplicável | chave só em `CONTRATO_REVISOR_API_KEY` (env), nunca em código/log; Gitleaks+TruffleHog (`secret-scan.yml`), pre-commit, canário A49 plantado (presença nominal, URL não transcrita) |
+| 10 | Crypto fraca/JWT | aplicável | TLS obrigatório no provedor generico (linha 6); sem JWT/cripto própria |
+| 11 | Desserialização/upload/path traversal | aplicável | arquivo de entrada .txt/.md com teto 500 KB e nome validado anti-traversal (`validacao.validar_nome_arquivo`, `cli._ler_contrato`); upload da demo é leitura local no navegador, sem servidor |
+| 12 | XXE/zip-slip | N/A | superfície inexistente: sem parser XML nem extração de zip/tar no código |
+| 13 | Rate limit/custo/DoS | aplicável | tetos aplicados: 500 KB texto, 500 cláusulas, 20 mil caracteres/cláusula (`segmentacao._aplicar_tetos`), 100 chamadas LLM/análise e 8 mil caracteres/chamada com truncamento sinalizado (`validacao.py`, `llm.py`), timeout 60 s |
+| 14 | Prompt injection | aplicável | contrato é dado delimitado com marca neutralizada (`llm.montar_texto_clausula`: `</CLAUSULA>` interno vira `[marca removida]`), prompt de sistema separado, saída validada por schema estrito + allowlist de leis (`llm._achado_de_json`); eval adversarial em `tests/test_llm_cli.py` |
+| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente: sem MCP nem tools: o LLM não executa ação, só devolve JSON validado; nenhuma agência externa |
+| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente: sem MCP, memória persistente ou RAG; estado do grafo é da sessão local |
+| 17 | Vazamento prompt/PII em LLM | aplicável | modo generico envia cláusulas ao provedor configurado pelo operador — declarado no README/THREAT-MODEL; padrão mock e Ollama local não enviam; contrato nunca vai para log; truncamento sinalizado no relatório |
+| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente: nenhum modelo ML é carregado/deserializado; LLM é API externa ou regras locais |
+| 19 | CI/CD poisoning/PPE | aplicável | Actions por SHA + `actions.lock` verificado, permissões mínimas, sem `pull_request_target` nem texto de PR/issue em `run:` (`.github/workflows/ci.yml`); detecção: zizmor/Scorecard no CI |
+| 20 | Conta bot/GitHub roubada | aplicável | conta do mantenedor com passkey (operador), branch protection, Dependabot alerts; canário A49 detecta sondagem do repo |
+| 21 | KEV sem patch | aplicável | pip-audit + Dependabot + dependency-review em PR; alerta aberto vira correção, não exceção |
+| 22 | Container/K8s privilegiado | N/A | superfície inexistente: sem container/Kubernetes |
+| 23 | Cloud IAM/rede exposta | N/A | superfície inexistente: sem cloud própria; único egresso é o provedor LLM configurado (linha 6/17) |
+| 24 | IoT credencial/OTA/debug | N/A | superfície inexistente: sem firmware/IoT |
+| 25 | Mobile storage/pinning | N/A | superfície inexistente: sem app mobile |
+| 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente: sem app desktop nem auto-update; CLI instalada pelo operador |
+| 27 | Insider/offboarding | aplicável | repo público de mantenedor único; CODEOWNERS + branch protection limitam quem altera main/workflows |
+| 28 | Físico: tela/dispositivo | aplicável | contrato e relatório ficam no aparelho do operador; risco físico é do operador, declarado fora de escopo |
+| 29 | Privacidade/LGPD/RIPD | aplicável | LGPD: texto pode conter dado pessoal; padrão local (mock/Ollama), generico só com provedor do operador e https; sem coleta, sem analytics, demo sem rede; retenção zero fora do arquivo que o operador salvar |
+| 30 | Webhook replay/pagamento | N/A | superfície inexistente: sem webhook de entrada nem pagamento |
+| 31 | Race/TOCTOU | aplicável | checkpoint humano é interrupção do grafo (`grafo._no_checkpoint`): relatório só após aprovação; sem escrita concorrente em dado compartilhado |
+| 32 | DNS takeover/email spoof | aplicável | demo no GitHub Pages (sem domínio próprio); links de fonte https; sem e-mail transacional |
+| 33 | Localhost/dev server exposto | aplicável | Ollama padrão em `http://localhost:11434` e http recusado fora de loopback (`llm._validar_url_http`); demo estática sem dev server exposto |
+| 34 | Extensão editor/navegador maliciosa | aplicável | sem dependência de extensão; demo sem recurso externo (zero CDN) elimina injeção por extensão de página |
+| 35 | Malware que chama LLM/agente atacante | aplicável | contrato malicioso não ganha agência: sem tools (linha 15), saída do LLM é JSON validado e achado sem base legal real é descartado |
+| 36 | Data poisoning/backdoor | aplicável | regras determinísticas são a base (`regras.py`); LLM é segunda opinião e não altera regras nem dataset |
+| 37 | Roubo de modelo/inferência | N/A | superfície inexistente: sem modelo próprio para roubar/inferir |
+| 38 | Backup/ransomware/restore | aplicável | sem persistência própria: backup é o arquivo do operador + git do repo; restore = clonar e `uv sync --frozen` |
+| 39 | Log forjado/ausente | aplicável | erros genéricos sem detalhe interno (A8); log não contém contrato nem chave; etapas do grafo registradas no estado da sessão |
+| 40 | Licença/acessibilidade/performance | aplicável | MIT; demo com HTML semântico; performance limitada pelos tetos da linha 13; matriz de camadas em `docs/MATRIZ-TESTES.md` (A65) |
