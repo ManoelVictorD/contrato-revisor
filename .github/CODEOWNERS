@@ -1,1 +1,8 @@
 .github/workflows/ @ManoelVictorD
+
+# Config de agente/IDE é superfície de ataque (baseline A70):
+# qualquer plantio nestas pastas passa pelo dono do repositório.
+/.claude/ @ManoelVictorD
+/.gemini/ @ManoelVictorD
+/.cursor/ @ManoelVictorD
+/.vscode/ @ManoelVictorD

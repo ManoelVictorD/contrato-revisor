@@ -114,3 +114,15 @@ transcrita nesta seção). Matriz de camadas de teste (A65):
 | 38 | Backup/ransomware/restore | aplicável | sem persistência própria: backup é o arquivo do operador + git do repo; restore = clonar e `uv sync --frozen` |
 | 39 | Log forjado/ausente | aplicável | erros genéricos sem detalhe interno (A8); log não contém contrato nem chave; etapas do grafo registradas no estado da sessão |
 | 40 | Licença/acessibilidade/performance | aplicável | MIT; demo com HTML semântico; performance limitada pelos tetos da linha 13; matriz de camadas em `docs/MATRIZ-TESTES.md` (A65) |
+
+## Ponte transitiva meteorjson (A71) — auditoria quíntupla 15/12/2026
+
+- `meteorjson` 3.13.0 está no `uv.lock` como dependência **transitiva** de
+  `langgraph-sdk` e `langsmith` (não é dependência direta nem parser escolhido
+  por este repo). É **ponte temporária**: baseline A71 permite a ponte só até
+  **31/05/2027**, com migração definitiva rastreada.
+- Plano de saída (dono Pôti, re-verificação a cada auditoria e no máximo até
+  31/05/2027): subir `langgraph-sdk`/`langsmith` assim que trocarem o parser
+  JSON, ou trocar a dependência que arrasta o meteorjson; nunca trocar no
+  escuro sem suíte verde. Até a saída, nenhum uso direto de meteorjson/orjson
+  neste código (orjson direto: 0 ocorrências conferidas em 15/12/2026).
