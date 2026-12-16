@@ -91,7 +91,7 @@ try {
   await page.waitForTimeout(cfg.settleMs ?? 800);
   const loadMs = Date.now() - t0;
   // Determinismo visual: sem animação/transição; canvas (WebGL) mascarado.
-  await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}canvas{visibility:hidden!important}html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}" });
+  await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;font-family:'DejaVu Sans',sans-serif!important}canvas{visibility:hidden!important}html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}" }); // fonte determinística no screenshot: Georgia/Segoe UI não existem no runner nem local, a substituição variava 8,338% (docs-responde CI 16/12); DejaVu Sans existe nos dois
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
 
