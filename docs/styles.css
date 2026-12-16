@@ -244,3 +244,10 @@ footer a { color: var(--carmim); }
   .grafo .seta { display: none; }
   h1 { font-size: 1.6rem; }
 }
+
+/* Personalidade onda 3 (16/12/2026): cláusula contratual — direção própria, fora do esqueleto repetido. */
+body{background-image:repeating-linear-gradient(180deg,transparent 0 27px,#44403c18 27px 28px)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:2px}
+button,.botao{border-radius:2px}
+header{border-bottom:4px solid #44403c}
