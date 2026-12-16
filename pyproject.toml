@@ -60,3 +60,11 @@ addopts = "-q"
 
 [tool.bandit]
 exclude_dirs = ["tests"]
+
+[tool.coverage.run]
+source = ["src/contrato_revisor"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 77
+show_missing = true

@@ -36,7 +36,9 @@ jobs:
       - name: Instalar dependências (uv, a partir do lockfile)
         run: uv sync --frozen --extra dev
       - name: Rodar testes
-        run: uv run pytest
+        run: |
+          uv run --with coverage==7.18.0 coverage run -m pytest -q
+          uv run --with coverage==7.18.0 coverage report
 
   lint:
     name: Lint e SAST local (ruff + bandit)
@@ -279,3 +281,28 @@ jobs:
           name: sbom
           path: sbom.cdx.json
           retention-days: 30
+
+  elevacao-ui:
+    name: Elevação UI (axe, visual-regression, performance budget)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: tools-elevacao/package-lock.json
+      - run: npm ci
+        working-directory: tools-elevacao
+      - name: Confirmar Chrome pré-instalado no runner
+        run: |
+          command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }
+      - name: Axe + visual-regression + performance budget
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/elevacao-ui.mjs
