@@ -540,4 +540,6 @@
     item.appendChild(el("small", "— " + regra.base + " · risco " + ROTULO[regra.risco]));
     listaRegras.appendChild(item);
   });
+  var carregando = document.getElementById("estado-carregando");
+  if (carregando) carregando.remove();
 })();

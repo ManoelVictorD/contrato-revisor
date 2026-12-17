@@ -32,3 +32,4 @@ Thumbs.db
 # Arquivos gerados localmente (nunca entram no push)
 relatorio.md
 relatorio.json
+visual-actual/

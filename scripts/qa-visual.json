@@ -1,0 +1,7 @@
+{
+  "serve": "docs",
+  "base": "/",
+  "tools": "tools-elevacao",
+  "maxDiff": 0.08,
+  "estados": "contrato-revisor"
+}

@@ -28,6 +28,7 @@ dependencies = [
 dev = [
     "pytest>=9,<10",
     "ruff>=0.17,<1",
+    "mypy>=1.19,<2",
     "pip-audit>=2.10,<3",
     "bandit>=1.9,<2",
 ]
@@ -68,3 +69,8 @@ branch = true
 [tool.coverage.report]
 fail_under = 77
 show_missing = true
+
+[tool.mypy]
+# Higiene A107: typecheck real no CI (mypy sobre src).
+ignore_missing_imports = true
+warn_unused_ignores = true
