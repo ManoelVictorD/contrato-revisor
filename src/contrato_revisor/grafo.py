@@ -122,11 +122,13 @@ class GrafoRevisao:
         return grafo.compile(checkpointer=self.checkpointer)
 
     # -- nós -----------------------------------------------------------
-    def _no_ingestao(self, estado: EstadoRevisao) -> EstadoRevisao:
+    # O parâmetro dos nós se chama 'state' (não 'estado'): é o nome do
+    # protocolo _Node do LangGraph e o mypy reprova outro nome.
+    def _no_ingestao(self, state: EstadoRevisao) -> EstadoRevisao:
         try:
-            texto = validar_texto(estado.get("texto", ""))
+            texto = validar_texto(state.get("texto", ""))
         except EntradaInvalida as erro:
-            return {"erro": str(erro), "etapas": _registrar_etapa(estado, "ingestao:rejeitada")}
+            return {"erro": str(erro), "etapas": _registrar_etapa(state, "ingestao:rejeitada")}
         titulo = "Contrato sem título"
         primeira_linha = texto.strip().split("\n", 1)[0].strip()
         if primeira_linha and len(primeira_linha) <= 120:
@@ -135,29 +137,29 @@ class GrafoRevisao:
             "texto": texto,
             "titulo_contrato": titulo,
             "erro": "",
-            "etapas": _registrar_etapa(estado, "ingestao"),
+            "etapas": _registrar_etapa(state, "ingestao"),
         }
 
-    def _no_segmentacao(self, estado: EstadoRevisao) -> EstadoRevisao:
-        if estado.get("erro"):
-            return {"etapas": _registrar_etapa(estado, "segmentacao:pulada")}
+    def _no_segmentacao(self, state: EstadoRevisao) -> EstadoRevisao:
+        if state.get("erro"):
+            return {"etapas": _registrar_etapa(state, "segmentacao:pulada")}
         try:
-            clausulas = segmentar(estado["texto"])
+            clausulas = segmentar(state["texto"])
         except EntradaInvalida as erro:
-            return {"erro": str(erro), "etapas": _registrar_etapa(estado, "segmentacao:rejeitada")}
+            return {"erro": str(erro), "etapas": _registrar_etapa(state, "segmentacao:rejeitada")}
         return {
             "clausulas": [
                 {"numero": c.numero, "titulo": c.titulo, "texto": c.texto} for c in clausulas
             ],
-            "etapas": _registrar_etapa(estado, "segmentacao"),
+            "etapas": _registrar_etapa(state, "segmentacao"),
         }
 
-    def _no_analise(self, estado: EstadoRevisao) -> EstadoRevisao:
-        if estado.get("erro"):
-            return {"etapas": _registrar_etapa(estado, "analise:pulada")}
+    def _no_analise(self, state: EstadoRevisao) -> EstadoRevisao:
+        if state.get("erro"):
+            return {"etapas": _registrar_etapa(state, "analise:pulada")}
         analises: list[dict[str, Any]] = []
         pontuacao = 0
-        for dados in estado.get("clausulas", []):
+        for dados in state.get("clausulas", []):
             clausula = _clausula_de_dict(dados)
             achados = analisar_com_llm(clausula, self.provedor)
             for achado in achados:
@@ -180,13 +182,13 @@ class GrafoRevisao:
             # é reexecutado na retomada e suas atualizações da primeira
             # execução são descartadas pelo LangGraph.
             "pontuacao_risco": pontuacao,
-            "etapas": _registrar_etapa(estado, "analise"),
+            "etapas": _registrar_etapa(state, "analise"),
         }
 
-    def _no_checkpoint(self, estado: EstadoRevisao) -> EstadoRevisao:
-        if estado.get("erro"):
-            return {"etapas": _registrar_etapa(estado, "checkpoint:pulado")}
-        pontuacao = int(estado.get("pontuacao_risco", 0))
+    def _no_checkpoint(self, state: EstadoRevisao) -> EstadoRevisao:
+        if state.get("erro"):
+            return {"etapas": _registrar_etapa(state, "checkpoint:pulado")}
+        pontuacao = int(state.get("pontuacao_risco", 0))
         # O interrupt pausa o grafo AQUI: nada além deste ponto executa
         # sem a decisão humana. O valor de retorno de interrupt() é a
         # decisão enviada na retomada (Command(resume=...)). As
@@ -195,8 +197,8 @@ class GrafoRevisao:
         decisao = interrupt(
             {
                 "mensagem": "Revisão pronta para o checkpoint humano.",
-                "total_clausulas": len(estado.get("clausulas", [])),
-                "total_achados": sum(len(a.get("achados", [])) for a in estado.get("analises", [])),
+                "total_clausulas": len(state.get("clausulas", [])),
+                "total_achados": sum(len(a.get("achados", [])) for a in state.get("analises", [])),
                 "pontuacao_risco": pontuacao,
             }
         )
@@ -207,35 +209,35 @@ class GrafoRevisao:
         return {
             "aprovado_humano": aprovado,
             "revisor_humano": revisor,
-            "etapas": _registrar_etapa(estado, "checkpoint_humano"),
+            "etapas": _registrar_etapa(state, "checkpoint_humano"),
         }
 
-    def _decidir_checkpoint(self, estado: EstadoRevisao) -> Literal["relatorio", "rejeitado"]:
-        if estado.get("erro"):
+    def _decidir_checkpoint(self, state: EstadoRevisao) -> Literal["relatorio", "rejeitado"]:
+        if state.get("erro"):
             return "rejeitado"
-        return "relatorio" if estado.get("aprovado_humano") else "rejeitado"
+        return "relatorio" if state.get("aprovado_humano") else "rejeitado"
 
-    def _no_relatorio(self, estado: EstadoRevisao) -> EstadoRevisao:
+    def _no_relatorio(self, state: EstadoRevisao) -> EstadoRevisao:
         analises = [
             AnaliseClausula(
                 clausula=_clausula_de_dict(a["clausula"]),
                 achados=[_achado_de_dict(d) for d in a.get("achados", [])],
             )
-            for a in estado.get("analises", [])
+            for a in state.get("analises", [])
         ]
         tem_critico = any(
             achado.risco is NivelRisco.CRITICO for analise in analises for achado in analise.achados
         )
-        pontuacao = int(estado.get("pontuacao_risco", 0))
+        pontuacao = int(state.get("pontuacao_risco", 0))
         veredito = _calcular_veredito(pontuacao, tem_critico)
         relatorio = Relatorio(
-            titulo_contrato=estado.get("titulo_contrato", "Contrato sem título"),
+            titulo_contrato=state.get("titulo_contrato", "Contrato sem título"),
             total_clausulas=len(analises),
             analises=analises,
             veredito=veredito,
             pontuacao_risco=pontuacao,
             aprovado_humano=True,
-            revisor_humano=estado.get("revisor_humano", ""),
+            revisor_humano=state.get("revisor_humano", ""),
         )
         from .relatorio import para_json, para_markdown
 
@@ -243,7 +245,7 @@ class GrafoRevisao:
             "veredito": veredito,
             "relatorio_md": para_markdown(relatorio),
             "relatorio_json": para_json(relatorio),
-            "etapas": _registrar_etapa(estado, "relatorio"),
+            "etapas": _registrar_etapa(state, "relatorio"),
         }
 
     # -- API pública ----------------------------------------------------
