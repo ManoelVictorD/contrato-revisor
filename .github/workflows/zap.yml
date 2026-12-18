@@ -14,6 +14,9 @@ on:
   schedule:
     - cron: "0 8 * * 0" # domingo, 08:00 UTC
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -34,7 +37,7 @@ jobs:
         uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
         with:
           target: https://manoelvictord.github.io/contrato-revisor/
-          fail_action: false
+          fail_action: true
           allow_issue_writing: false
       - name: Reprovar só em achado HIGH/CRITICAL
         shell: bash
