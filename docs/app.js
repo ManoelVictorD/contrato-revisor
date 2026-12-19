@@ -510,7 +510,7 @@
     var arquivo = evento.target.files && evento.target.files[0];
     if (!arquivo) return;
     var nome = arquivo.name.toLowerCase();
-    if (nome.indexOf(".txt") !== nome.length - 4 && nome.indexOf(".md") !== nome.length - 3) {
+    if (!nome.endsWith(".txt") && !nome.endsWith(".md")) {
       mostrarErro("O arquivo precisa ser .txt ou .md.");
       return;
     }
