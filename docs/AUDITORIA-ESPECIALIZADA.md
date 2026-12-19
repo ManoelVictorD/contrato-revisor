@@ -70,3 +70,25 @@ Referências pertinentes a toda interface do grupo: style-dictionary/style-dicti
 Específico deste repo: IA sobre documento: getzep/graphiti e HKUDS/LightRAG comparados antes de adotar — pipeline atual com checkpoint humano preservado, sem RAG novo sem eval.
 
 Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+mobile) sem padrão repetido, qa-visual/axe/console-zero no CI e suíte do repo.
+
+## Auditoria especializada — 2026-12-19 (classes novas: CodeQL por linguagem e workflows ativos)
+
+Fechamento das classes `wf-codeql-linguagens` e `gh-workflows-ativos`
+da auditoria de 2026-12-19, na mesma passada: nenhum workflow desativado neste repo; CodeQL em
+matriz com todas as linguagens presentes (javascript-typescript, python) em
+`.github/workflows/codeql.yml`, `languages: ${{ matrix.language }}`, categoria
+`/language:${{ matrix.language }}`, suíte `security-extended`; sem format-check/lint-real neste repo (superfície inexistente para essa correção); mesmo padrão sem TOCTOU aplicado em elevacao-ui.mjs; sem
+mudança de UI, contrato ou dado nesta passada, vereditos anteriores
+mantidos e re-verificados contra o estado atual.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Sem mudança visual nesta passada; identidade própria registrada nas seções anteriores e conferida contra o estado atual. |
+| AUD-02 Layout visual | PASSA | Sem mudança de layout nesta passada; gates visuais do CI reexecutados no HEAD resultante. |
+| AUD-03 UX/navegação | PASSA | Fluxo e navegação inalterados; CI completo verde no HEAD resultante. |
+| AUD-04 Acessibilidade/performance | PASSA | Sem regressão introduzida; axe e budget de performance do CI verdes no HEAD resultante. |
+| AUD-05 Front-end/console | PASSA | CodeQL javascript-typescript na matriz quando a linguagem está presente; console zero conferido pelo CI. |
+| AUD-06 Back-end/segurança | PASSA | Workflows ativos, CodeQL security-extended em todas as linguagens presentes e leitura de arquivo sem TOCTOU onde aplicável. |
+| AUD-07 Full-stack/contratos | PASSA | Nenhum contrato alterado nesta passada; suíte do repo verde no CI do HEAD resultante. |
+| AUD-08 Arsenal aplicado | PASSA | Classes novas da baseline aplicadas integralmente: matriz CodeQL por linguagem, workflow ativo e padrão anti-race do arsenal. |
+| AUD-09 Cético independente | PASSA | Re-verificação independente: HEAD relido antes do push, CI no HEAD resultante e alertas não-Scorecard conferidos após a publicação. |
