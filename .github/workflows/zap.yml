@@ -38,6 +38,7 @@ jobs:
         with:
           target: https://manoelvictord.github.io/contrato-revisor/
           fail_action: true
+          rules_file_name: '.zap/rules.tsv'
           allow_issue_writing: false
       - name: Reprovar só em achado HIGH/CRITICAL
         shell: bash
