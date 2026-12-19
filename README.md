@@ -6,6 +6,10 @@ Uma pequena empresa assina um contrato sem revisar e só descobre a cláusula ab
 
 > **Não é aconselhamento jurídico.** O relatório é uma triagem: ele aponta cláusulas que merecem atenção e cita os artigos da lei (CDC e Código Civil). A decisão final é sempre humana — o veredito só é emitido depois da aprovação no checkpoint. Nenhuma jurisprudência é citada: apenas os artigos da lei.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## O que ele faz
 
 - **Fluxo de agentes com LangGraph** — grafo com estados explícitos: `ingestão → segmentação → análise → checkpoint humano → relatório`. O grafo roda de verdade (LangGraph + checkpointer), não é uma simulação de fluxo.
