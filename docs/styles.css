@@ -264,3 +264,13 @@ header{border-bottom:4px solid #44403c}
 @media (prefers-reduced-motion: reduce) {
   .estado-carregando .skeleton { animation: none; }
 }
+
+/* CLS 2026-12-21 (AUD-04): o skeleton de carregando era removido do
+   fluxo na inicialização e a lista de regras nasce pelo JS, deslocando
+   o conteúdo visível (0,111 em 390). Correção: skeleton em overlay
+   fixo (remover não desloca) e altura reservada da lista de regras,
+   medida no estado final em cada largura. */
+.estado-carregando{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:50;margin:0;background:var(--papel);box-shadow:0 4px 18px rgba(41,37,36,.25)}
+#lista-regras{min-height:398px}
+@media (max-width:900px){#lista-regras{min-height:470px}}
+@media (max-width:640px){#lista-regras{min-height:976px}}

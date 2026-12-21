@@ -92,3 +92,22 @@ mantidos e re-verificados contra o estado atual.
 | AUD-07 Full-stack/contratos | PASSA | Nenhum contrato alterado nesta passada; suíte do repo verde no CI do HEAD resultante. |
 | AUD-08 Arsenal aplicado | PASSA | Classes novas da baseline aplicadas integralmente: matriz CodeQL por linguagem, workflow ativo e padrão anti-race do arsenal. |
 | AUD-09 Cético independente | PASSA | Re-verificação independente: HEAD relido antes do push, CI no HEAD resultante e alertas não-Scorecard conferidos após a publicação. |
+
+## Auditoria especializada — 2026-12-21 (AUD-04, CLS)
+
+- Erro confirmado servindo a interface local (1440/768/390): CLS 0,045 / 0,096 / 0,111 — skeleton de carregando era removido do fluxo na inicialização e a lista de regras nascia pelo JS sem reserva, deslocando o conteúdo visível.
+- Correção na mesma passada: skeleton em overlay fixo (remover não desloca) e altura reservada da lista de regras por largura em `docs/styles.css`. Identidade e interação preservadas.
+- Re-medição local pós-correção (1440/768/390, mesma rota): CLS 0,000 / 0,000 / 0,000, overflow horizontal 0, nenhum erro de console novo, screenshots nos 3 tamanhos olhados.
+- Regressão nomeada pelo erro: `tests/test_regressao_cls_skeleton_2026_12_21.py`. Suíte: pytest local 49 passed, 1 skipped (arquivos que exigem langgraph fora: ausente local, presente no CI); CI do HEAD resultante é o gate final.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | Mantido (base 04:40 de 2026-12-21) | Sem mudança de identidade nesta correção |
+| AUD-02 Layout visual | Mantido (base 04:40 de 2026-12-21) | Screenshots 1440/768/390 pós-correção olhados, overflow 0 |
+| AUD-03 UX/navegação | Mantido (base 04:40 de 2026-12-21) | Interação inalterada |
+| AUD-04 Acessibilidade/performance | PASSA | CLS 0,000/0,000/0,000 pós-correção (antes 0,045 / 0,096 / 0,111), regressão `tests/test_regressao_cls_skeleton_2026_12_21.py` |
+| AUD-05 Front-end/console | Mantido (base 04:40 de 2026-12-21) | Nenhum erro de console novo na re-medição |
+| AUD-06 Back-end/dados/segurança | Mantido (base 04:40 de 2026-12-21) | Sem mudança de contrato/dado |
+| AUD-07 Full-stack | Mantido (base 04:40 de 2026-12-21) | Fluxo principal inalterado |
+| AUD-08 Arsenal aplicado | Mantido (base 04:40 de 2026-12-21) | Correção segue a causa provada de CLS (reserva/pré-renderização) |
+| AUD-09 Cético independente | Mantido (base 04:40 de 2026-12-21) | Re-medição independente pós-correção contra o erro nomeado |
