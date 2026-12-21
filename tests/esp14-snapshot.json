@@ -1,0 +1,40 @@
+{
+ "repo": "contrato-revisor",
+ "html": "docs/index.html",
+ "lang": "lang=\"pt-BR\"",
+ "ids": [
+  "arquivo-contrato",
+  "botao-aprovar",
+  "botao-baixar",
+  "botao-nova",
+  "botao-rejeitar",
+  "botao-revisar",
+  "clausulas",
+  "conteudo",
+  "estado-carregando",
+  "grafo",
+  "lista-regras",
+  "mensagem-erro",
+  "resumo-checkpoint",
+  "resumo-risco",
+  "secao-checkpoint",
+  "secao-relatorio",
+  "texto-contrato",
+  "titulo-checkpoint",
+  "titulo-entrada",
+  "titulo-grafo",
+  "titulo-regras",
+  "titulo-relatorio",
+  "veredito"
+ ],
+ "titulos": [
+  "h1:Contrato Revisor",
+  "h2:O fluxo de agentes",
+  "h2:O contrato",
+  "h2:Checkpoint humano",
+  "h2:Relatório da revisão",
+  "h2:O que a revisão procura"
+ ],
+ "gerado": "2026-12-21",
+ "nota": "snapshot estrutural ESP-14; atualizar so com revisao visual registrada"
+}
