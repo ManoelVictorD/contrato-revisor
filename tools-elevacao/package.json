@@ -5,7 +5,7 @@
   "description": "Ferramentas de elevação UI (axe-core, playwright-core, pngjs) — onda 10.",
   "devDependencies": {
     "axe-core": "4.14.1",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.0",
     "pngjs": "7.0.0"
   }
 }
