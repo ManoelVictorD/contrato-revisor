@@ -52,3 +52,12 @@ Referências pertinentes a toda interface do grupo: style-dictionary/style-dicti
 Específico deste repo: IA sobre documento: getzep/graphiti e HKUDS/LightRAG comparados antes de adotar — pipeline atual com checkpoint humano preservado, sem RAG novo sem eval.
 
 Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+mobile) sem padrão repetido, qa-visual/axe/console-zero no CI e suíte do repo.
+
+## Atualização ESP-12 (2026-12-21): Semgrep como segunda SAST
+
+O Semgrep entrou no CI como segunda ferramenta de SAST ao lado do
+CodeQL, no molde da frota: `pipx install semgrep==1.188.0` e
+`semgrep scan --config auto --severity ERROR --error` com SARIF
+enviado ao code scanning. Achado de severidade ERROR reprova o job.
+Regras gratuitas do registro público, sem conta paga. Evidência: job
+`semgrep` no workflow e CI verde no HEAD desta atualização.
