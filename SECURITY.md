@@ -28,3 +28,20 @@ Inclua: descrição da falha, passos para reproduzir, impacto estimado e, se tiv
 - Validação de entrada em toda fronteira (tamanho máximo, caracteres de controle, path traversal) e saída do LLM validada com schema estrito.
 
 Veja [`THREAT-MODEL.md`](THREAT-MODEL.md) para o modelo de ameaças completo.
+
+## Versões suportadas
+
+| Versão | Suporte de segurança |
+|---|---|
+| 1.0.x (atual: 1.0.0, tag v1.0.0) | Sim, correções de segurança |
+| anteriores a 1.0 | Não |
+
+## Release imutável
+
+- Tag publicada nunca é movida, reescrita ou reutilizada. Correção sai
+  sempre em versão nova, com incremento de patch no SemVer.
+- Artefato de release nunca é substituído: o workflow de release falha
+  se a release da tag já existir, sem sobrescrever arquivo publicado.
+- Cada release publica SBOM SPDX, arquivo `SHA256SUMS` com o checksum
+  SHA-256 dos artefatos e atestação de proveniência do build. Confira o
+  checksum antes de usar qualquer artefato baixado.

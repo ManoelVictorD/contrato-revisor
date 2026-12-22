@@ -61,3 +61,13 @@ CodeQL, no molde da frota: `pipx install semgrep==1.188.0` e
 enviado ao code scanning. Achado de severidade ERROR reprova o job.
 Regras gratuitas do registro público, sem conta paga. Evidência: job
 `semgrep` no workflow e CI verde no HEAD desta atualização.
+
+## 2026-12-22 frente G (ESP-19 release/supply chain + ESP-17 higiene)
+
+- SECURITY.md: tabela de versões suportadas coerente com a versão real
+  (1.0.0, tag v1.0.0), canal de reporte e prazo de resposta conferidos, política
+  de release imutável registrada (tag nunca reescrita, correção em
+  versão nova, SBOM + SHA256SUMS + atestação de proveniência).
+- release.yml: removido o fallback com sobrescrita de artefato
+  publicado; release existente faz o workflow falhar.
+- ESP-17: gate Vulture 2.14 no CI (uv run --with vulture==2.14 vulture src tests --min-confidence 80, junto do ruff que ja cobre F401 e F841); baseline 2026-12-22 limpa no limiar de 80%; o limiar e a excecao nomeada para achados de 60%, que neste repo sao campos de modelo e funcoes publicas do pacote, nao codigo morto.

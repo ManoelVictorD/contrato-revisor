@@ -67,6 +67,8 @@ jobs:
           uv run ruff check src tests
           uv run ruff format --check src tests
           uv run mypy src
+      - name: Código morto (Vulture, ESP-17)
+        run: uv run --with vulture==2.14 vulture src tests --min-confidence 80
       - name: Bandit (SAST Python)
         run: uv run bandit -r src -q
 
