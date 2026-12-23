@@ -2,3 +2,37 @@
 .skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
 .skip-link:focus{left:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Cores forçadas do sistema (ESP-16): no modo de cores forçadas do
+   Windows e afins, a paleta própria sai e entram as cores do sistema.
+   Foco e estado nunca dependem só de cor ou de sombra: foco com
+   contorno Highlight, estado com borda e texto já presentes. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button, input, select, textarea, summary {
+    background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none;
+  }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText; border: 1px solid CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+  .selo, .cartao, .clausula, .achado { border: 1px solid CanvasText; box-shadow: none; }
+  .grafo .no { border: 1px solid CanvasText; box-shadow: none; }
+  .grafo .no.ativo { background: Highlight; color: HighlightText; font-weight: bold; }
+  .grafo .no.feito { border: 2px solid CanvasText; }
+  .grafo .no-checkpoint.ativo { border: thick double Highlight; }
+  textarea { background: Field; color: FieldText; border: 1px solid ButtonText; }
+  .botao-principal { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; font-weight: bold; }
+  .botao-secundario { border-style: dashed; }
+  .erro { border: thick double CanvasText; font-weight: bold; }
+  .veredito { border: thick double CanvasText; font-weight: bold; box-shadow: none; }
+  .veredito.baixo { border: 1px solid CanvasText; }
+  .veredito.medio { border: 2px dashed CanvasText; }
+  .selo-risco { border: 1px solid CanvasText; color: CanvasText; }
+  .selo-risco.baixo { border-style: solid; }
+  .selo-risco.medio { border-style: dashed; }
+  .selo-risco.alto { border: 2px solid CanvasText; font-weight: bold; }
+  .selo-risco.critico { background: Highlight; color: HighlightText; border: thick double Highlight; font-weight: bold; }
+  .resumo { border: 1px solid CanvasText; }
+}
