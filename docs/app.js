@@ -38,7 +38,7 @@
       id: "multa-desproporcional", titulo: "Multa desproporcional", risco: "alto",
       base: "CDC, art. 51, IV e § 1º, III; CC, art. 412",
       explicacao: "A cláusula prevê multa que pode ser desproporcional ao valor da obrigação. O CDC considera abusiva a cláusula que estabeleça obrigações iníquas ou que coloquem o consumidor em desvantagem exagerada, e o Código Civil limita a cláusula penal ao valor da obrigação principal.",
-      recomendacao: "Negociar um teto para a multa (ex.: proporcional ao valor restante do contrato) e pedir que a multa seja recíproca — a mesma multa deve valer para os dois lados.",
+      recomendacao: "Negociar um teto para a multa (ex.: proporcional ao valor restante do contrato) e pedir que a multa seja recíproca, a mesma multa deve valer para os dois lados.",
       padroes: [/multa\s+(rescisoria|por\s+rescisao|compensatoria)/, /multa\s+de\s+([5-9]|[1-9][0-9]+)\s*%/, /penalidade\s+de\s+\d+\s*%/, /clausula\s+penal/],
       agravantes: [/de\s+(2[0-9]|[3-9][0-9]|100)\s*%/, /multa\s+.*valor\s+total\s+do\s+contrato/],
       riscoAgravado: "critico"
@@ -101,7 +101,7 @@
     {
       id: "onus-prova-invertido", titulo: "Inversão do ônus da prova contra o consumidor", risco: "alto",
       base: "CDC, art. 51, VI; CDC, art. 6º, VIII",
-      explicacao: "A cláusula inverte o ônus da prova em prejuízo do consumidor — cabe a ele provar que o fornecedor errou. O CDC veda a inversão do ônus da prova em prejuízo do consumidor.",
+      explicacao: "A cláusula inverte o ônus da prova em prejuízo do consumidor, cabe a ele provar que o fornecedor errou. O CDC veda a inversão do ônus da prova em prejuízo do consumidor.",
       recomendacao: "Pedir a remoção da inversão: quem deve provar a regularidade do serviço é quem o prestou.",
       padroes: [/[oô]nus\s+da\s+prova\s+.*(consumidor|contratante|cliente)/, /caber[aá]\s+ao\s+(consumidor|contratante|cliente)\s+provar/, /presume-se\s+.*(correto|regular|devido)/]
     },
@@ -136,7 +136,7 @@
     {
       id: "tacita-aceitacao", titulo: "Aceitação tácita de alterações", risco: "medio",
       base: "CDC, art. 51, IV; CC, art. 111",
-      explicacao: "O silêncio da parte é tratado como concordância com alterações de preço ou condições. O silêncio só vale como aceitação quando as circunstâncias ou os usos o autorizarem — e nunca para impor condição nova em contrato de adesão.",
+      explicacao: "O silêncio da parte é tratado como concordância com alterações de preço ou condições. O silêncio só vale como aceitação quando as circunstâncias ou os usos o autorizarem, e nunca para impor condição nova em contrato de adesão.",
       recomendacao: "Exigir que toda alteração dependa de aceite expresso, nunca do silêncio.",
       padroes: [/silencio\s+.*(aceitacao|concordancia|anuencia)/, /ausencia\s+de\s+manifestacao\s+.*(aceite|concordancia)/, /considerar-se-a\s+aceito/]
     }
@@ -268,18 +268,18 @@
   }
 
   function calcularVeredito(pontuacao, temCritico) {
-    if (temCritico || pontuacao >= 6) return "Risco alto — não assinar sem orientação jurídica.";
-    if (pontuacao >= 3) return "Riscos relevantes — negociar as cláusulas sinalizadas antes de assinar.";
-    if (pontuacao >= 1) return "Riscos baixos — revisar os pontos sinalizados antes de assinar.";
+    if (temCritico || pontuacao >= 6) return "Risco alto, não assinar sem orientação jurídica.";
+    if (pontuacao >= 3) return "Riscos relevantes, negociar as cláusulas sinalizadas antes de assinar.";
+    if (pontuacao >= 1) return "Riscos baixos, revisar os pontos sinalizados antes de assinar.";
     return "Sem riscos relevantes detectados nas cláusulas analisadas.";
   }
 
   /* ---------- exemplos (espelhos de examples/*.txt) ---------- */
 
   var EXEMPLOS = {
-    abusivo: "CONTRATO DE PRESTAÇÃO DE SERVIÇOS — EXEMPLO COM CLÁUSULAS ABUSIVAS\n(Este é um contrato fictício, criado apenas para demonstração.)\n\nCLÁUSULA PRIMEIRA — DO OBJETO\nA CONTRATADA prestará serviços de gestão de redes sociais à CONTRATANTE, conforme plano contratado.\n\nCLÁUSULA SEGUNDA — DO PREÇO E DO REAJUSTE\nO preço mensal é de R$ 1.500,00 (mil e quinhentos reais). A CONTRATADA poderá alterar o preço a seu exclusivo critério, a qualquer tempo, sem aviso prévio, e o silêncio da CONTRATANTE será considerado aceitação do novo valor.\n\nCLÁUSULA TERCEIRA — DA MULTA RESCISÓRIA\nEm caso de rescisão antecipada pela CONTRATANTE, será devida multa rescisória de 50% do valor total do contrato, sem limite, além de multa moratória de 5% e juros de mora de 5% ao mês em caso de atraso.\n\nCLÁUSULA QUARTA — DA RENOVAÇÃO\nO presente contrato renova-se automaticamente por iguais períodos, sem aviso prévio, e a CONTRATANTE somente poderá cancelar mediante pagamento da multa prevista na Cláusula Terceira.\n\nCLÁUSULA QUINTA — DA RESPONSABILIDADE\nA CONTRATADA não se responsabiliza por qualquer dano, perda ou prejuízo decorrente dos serviços prestados, isenta de qualquer responsabilidade, ainda que por falha de seus prepostos. A CONTRATANTE renuncia a qualquer direito a indenização ou reembolso.\n\nCLÁUSULA SEXTA — DO FORO E DA ARBITRAGEM\nFica eleito o foro exclusivo da comarca de São Paulo/SP, com renúncia expressa a qualquer outro, por mais privilegiado que seja. Eventuais disputas serão resolvidas exclusivamente por arbitragem compulsória, com renúncia ao Poder Judiciário. Caberá ao consumidor provar qualquer irregularidade nos serviços.\n\nCLÁUSULA SÉTIMA — DA RESCISÃO\nA CONTRATADA poderá rescindir unilateralmente este contrato a qualquer tempo, sem aviso e sem indenização. A CONTRATANTE, por sua vez, somente poderá rescindir mediante aviso prévio de 90 dias e pagamento da multa da Cláusula Terceira.\n\nCLÁUSULA OITAVA — DA CONFIDENCIALIDADE\nA CONTRATANTE não poderá divulgar a existência ou o conteúdo deste contrato, sob pena de multa de R$ 50.000,00 (cinquenta mil reais), inclusive para buscar orientação jurídica.",
-    equilibrado: "CONTRATO DE PRESTAÇÃO DE SERVIÇOS — EXEMPLO EQUILIBRADO\n(Este é um contrato fictício, criado apenas para demonstração.)\n\nCLÁUSULA PRIMEIRA — DO OBJETO\nA CONTRATADA prestará serviços de gestão de redes sociais à CONTRATANTE, conforme plano contratado e descrito no Anexo I.\n\nCLÁUSULA SEGUNDA — DO PREÇO E DO REAJUSTE\nO preço mensal é de R$ 1.500,00 (mil e quinhentos reais). O reajuste anual seguirá o IPCA acumulado, com aviso prévio de 30 dias, e qualquer alteração de preço dependerá de concordância expressa por escrito das duas partes.\n\nCLÁUSULA TERCEIRA — DA MULTA RESCISÓRIA\nEm caso de rescisão antecipada por qualquer das partes, será devida multa proporcional ao tempo restante do contrato, limitada a 10% do valor restante. A multa é recíproca e vale para os dois lados.\n\nCLÁUSULA QUARTA — DA RENOVAÇÃO\nO contrato terá prazo de 12 meses. A renovação dependerá de aviso por escrito com 30 dias de antecedência e de concordância expressa da CONTRATANTE, que poderá cancelar sem multa dentro desse prazo.\n\nCLÁUSULA QUINTA — DA RESPONSABILIDADE\nCada parte responde pelos danos que causar à outra, na medida de sua culpa, nos termos da lei. Nenhuma das partes limita sua responsabilidade por dolo ou culpa grave.\n\nCLÁUSULA SEXTA — DO FORO\nFica eleito o foro da comarca do domicílio da CONTRATANTE, sem prejuízo do acesso ao Poder Judiciário por qualquer das partes.\n\nCLÁUSULA SÉTIMA — DA RESCISÃO\nQualquer das partes poderá rescindir o contrato mediante aviso prévio de 30 dias, por escrito, sem prejuízo da multa proporcional prevista na Cláusula Terceira.\n\nCLÁUSULA OITAVA — DO ATRASO\nEm caso de atraso no pagamento, incidem juros de mora de 1% ao mês e multa moratória de 2%, conforme o padrão das relações de consumo.",
-    simples: "CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE LIMPEZA — EXEMPLO SIMPLES\n(Este é um contrato fictício, criado apenas para demonstração.)\n\nCLÁUSULA PRIMEIRA — DO OBJETO\nA CONTRATADA prestará serviços de limpeza semanal no escritório da CONTRATANTE, às segundas e quintas-feiras, no horário comercial.\n\nCLÁUSULA SEGUNDA — DO PREÇO\nO preço mensal é de R$ 900,00 (novecentos reais), pago até o dia 10 de cada mês por transferência bancária.\n\nCLÁUSULA TERCEIRA — DO PRAZO\nO contrato terá prazo de 6 meses, contados da assinatura, e poderá ser renovado por acordo escrito entre as partes.\n\nCLÁUSULA QUARTA — DAS OBRIGAÇÕES\nA CONTRATADA fornecerá os produtos e equipamentos de limpeza. A CONTRATANTE garantirá o acesso ao local nos horários combinados."
+    abusivo: "CONTRATO DE PRESTAÇÃO DE SERVIÇOS, EXEMPLO COM CLÁUSULAS ABUSIVAS\n(Este é um contrato fictício, criado apenas para demonstração.)\n\nCLÁUSULA PRIMEIRA, DO OBJETO\nA CONTRATADA prestará serviços de gestão de redes sociais à CONTRATANTE, conforme plano contratado.\n\nCLÁUSULA SEGUNDA, DO PREÇO E DO REAJUSTE\nO preço mensal é de R$ 1.500,00 (mil e quinhentos reais). A CONTRATADA poderá alterar o preço a seu exclusivo critério, a qualquer tempo, sem aviso prévio, e o silêncio da CONTRATANTE será considerado aceitação do novo valor.\n\nCLÁUSULA TERCEIRA, DA MULTA RESCISÓRIA\nEm caso de rescisão antecipada pela CONTRATANTE, será devida multa rescisória de 50% do valor total do contrato, sem limite, além de multa moratória de 5% e juros de mora de 5% ao mês em caso de atraso.\n\nCLÁUSULA QUARTA, DA RENOVAÇÃO\nO presente contrato renova-se automaticamente por iguais períodos, sem aviso prévio, e a CONTRATANTE somente poderá cancelar mediante pagamento da multa prevista na Cláusula Terceira.\n\nCLÁUSULA QUINTA, DA RESPONSABILIDADE\nA CONTRATADA não se responsabiliza por qualquer dano, perda ou prejuízo decorrente dos serviços prestados, isenta de qualquer responsabilidade, ainda que por falha de seus prepostos. A CONTRATANTE renuncia a qualquer direito a indenização ou reembolso.\n\nCLÁUSULA SEXTA, DO FORO E DA ARBITRAGEM\nFica eleito o foro exclusivo da comarca de São Paulo/SP, com renúncia expressa a qualquer outro, por mais privilegiado que seja. Eventuais disputas serão resolvidas exclusivamente por arbitragem compulsória, com renúncia ao Poder Judiciário. Caberá ao consumidor provar qualquer irregularidade nos serviços.\n\nCLÁUSULA SÉTIMA, DA RESCISÃO\nA CONTRATADA poderá rescindir unilateralmente este contrato a qualquer tempo, sem aviso e sem indenização. A CONTRATANTE, por sua vez, somente poderá rescindir mediante aviso prévio de 90 dias e pagamento da multa da Cláusula Terceira.\n\nCLÁUSULA OITAVA, DA CONFIDENCIALIDADE\nA CONTRATANTE não poderá divulgar a existência ou o conteúdo deste contrato, sob pena de multa de R$ 50.000,00 (cinquenta mil reais), inclusive para buscar orientação jurídica.",
+    equilibrado: "CONTRATO DE PRESTAÇÃO DE SERVIÇOS, EXEMPLO EQUILIBRADO\n(Este é um contrato fictício, criado apenas para demonstração.)\n\nCLÁUSULA PRIMEIRA, DO OBJETO\nA CONTRATADA prestará serviços de gestão de redes sociais à CONTRATANTE, conforme plano contratado e descrito no Anexo I.\n\nCLÁUSULA SEGUNDA, DO PREÇO E DO REAJUSTE\nO preço mensal é de R$ 1.500,00 (mil e quinhentos reais). O reajuste anual seguirá o IPCA acumulado, com aviso prévio de 30 dias, e qualquer alteração de preço dependerá de concordância expressa por escrito das duas partes.\n\nCLÁUSULA TERCEIRA, DA MULTA RESCISÓRIA\nEm caso de rescisão antecipada por qualquer das partes, será devida multa proporcional ao tempo restante do contrato, limitada a 10% do valor restante. A multa é recíproca e vale para os dois lados.\n\nCLÁUSULA QUARTA, DA RENOVAÇÃO\nO contrato terá prazo de 12 meses. A renovação dependerá de aviso por escrito com 30 dias de antecedência e de concordância expressa da CONTRATANTE, que poderá cancelar sem multa dentro desse prazo.\n\nCLÁUSULA QUINTA, DA RESPONSABILIDADE\nCada parte responde pelos danos que causar à outra, na medida de sua culpa, nos termos da lei. Nenhuma das partes limita sua responsabilidade por dolo ou culpa grave.\n\nCLÁUSULA SEXTA, DO FORO\nFica eleito o foro da comarca do domicílio da CONTRATANTE, sem prejuízo do acesso ao Poder Judiciário por qualquer das partes.\n\nCLÁUSULA SÉTIMA, DA RESCISÃO\nQualquer das partes poderá rescindir o contrato mediante aviso prévio de 30 dias, por escrito, sem prejuízo da multa proporcional prevista na Cláusula Terceira.\n\nCLÁUSULA OITAVA, DO ATRASO\nEm caso de atraso no pagamento, incidem juros de mora de 1% ao mês e multa moratória de 2%, conforme o padrão das relações de consumo.",
+    simples: "CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE LIMPEZA, EXEMPLO SIMPLES\n(Este é um contrato fictício, criado apenas para demonstração.)\n\nCLÁUSULA PRIMEIRA, DO OBJETO\nA CONTRATADA prestará serviços de limpeza semanal no escritório da CONTRATANTE, às segundas e quintas-feiras, no horário comercial.\n\nCLÁUSULA SEGUNDA, DO PREÇO\nO preço mensal é de R$ 900,00 (novecentos reais), pago até o dia 10 de cada mês por transferência bancária.\n\nCLÁUSULA TERCEIRA, DO PRAZO\nO contrato terá prazo de 6 meses, contados da assinatura, e poderá ser renovado por acordo escrito entre as partes.\n\nCLÁUSULA QUARTA, DAS OBRIGAÇÕES\nA CONTRATADA fornecerá os produtos e equipamentos de limpeza. A CONTRATANTE garantirá o acesso ao local nos horários combinados."
   };
 
   /* ---------- interface ---------- */
@@ -412,7 +412,7 @@
     resultado.analises.forEach(function (analise) {
       var bloco = el("article", null, "clausula");
       var titulo = el("h3", (analise.clausula.numero === 0 ? "Preâmbulo" : "Cláusula " + analise.clausula.numero) +
-        (analise.clausula.titulo ? " — " + analise.clausula.titulo : ""));
+        (analise.clausula.titulo ? ", " + analise.clausula.titulo : ""));
       var selo = el("span", "risco " + ROTULO[analise.risco], "selo-risco " + analise.risco);
       titulo.appendChild(selo);
       bloco.appendChild(titulo);
@@ -450,8 +450,8 @@
     resultado.analises.forEach(function (analise) {
       linhas.push("### " + (analise.clausula.numero === 0 ? "Preâmbulo" : "Cláusula " + analise.clausula.numero) +
         (analise.clausula.titulo && analise.clausula.numero !== 0
-          ? " — " + escaparMarkdown(analise.clausula.titulo) : "") +
-        " — risco " + ROTULO[analise.risco]);
+          ? ", " + escaparMarkdown(analise.clausula.titulo) : "") +
+        ", risco " + ROTULO[analise.risco]);
       linhas.push("");
       if (analise.achados.length === 0) {
         linhas.push("Nenhum risco detectado nesta cláusula.");
@@ -537,7 +537,7 @@
   REGRAS.forEach(function (regra) {
     var item = el("li");
     item.appendChild(el("strong", regra.titulo + " "));
-    item.appendChild(el("small", "— " + regra.base + " · risco " + ROTULO[regra.risco]));
+    item.appendChild(el("small", "- " + regra.base + " · risco " + ROTULO[regra.risco]));
     listaRegras.appendChild(item);
   });
   var carregando = document.getElementById("estado-carregando");
