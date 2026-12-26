@@ -71,3 +71,25 @@ Regras gratuitas do registro público, sem conta paga. Evidência: job
 - release.yml: removido o fallback com sobrescrita de artefato
   publicado; release existente faz o workflow falhar.
 - ESP-17: gate Vulture 2.14 no CI (uv run --with vulture==2.14 vulture src tests --min-confidence 80, junto do ruff que ja cobre F401 e F841); baseline 2026-12-22 limpa no limiar de 80%; o limiar e a excecao nomeada para achados de 60%, que neste repo sao campos de modelo e funcoes publicas do pacote, nao codigo morto.
+
+## Passada ESP-08 a ESP-14 de 2026-12-26 (baseline A179)
+
+Revisão por tipo de mudança (ESP-12, SSDF PW.7): regra de cláusula
+ou base legal pede leitura humana com contrato de exemplo que
+dispara e outro que não dispara; grafo ou checkpoint pede teste de
+transição; provedor de modelo pede leitura do caminho de rede e da
+validação de URL. Automatizado no CI: ruff check e ruff format
+--check em src e testes, bandit, vulture, pytest com cobertura,
+Semgrep, CodeQL, gitleaks, Trivy, scorecard e ZAP. Triagem desta
+passada: orçamento sem consequência, corrigido; registro do art. 37
+sem distinguir mock, Ollama local e provedor genérico, criado;
+faltava teste de transição nomeado do grafo, criado e formatado com
+ruff antes da publicação.
+
+Vereditos: ESP-08 N/A, ferramenta de linha de comando em Python, sem
+desktop Electron. ESP-09 N/A, sem firmware nem dispositivo. ESP-10
+PASSA, consequência em docs/SLO.md. ESP-11 N/A, sem servidor
+próprio: a única rede é a chamada opcional ao provedor que o
+operador configura, sem origem de navegador para refletir. ESP-12
+PASSA, decisão acima. ESP-13 PASSA, registro no PRIVACY.md. ESP-14
+PASSA, teste de transição do grafo com os três caminhos do modelo.
